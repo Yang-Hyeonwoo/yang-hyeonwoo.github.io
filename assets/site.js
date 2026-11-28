@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1129s';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1129t';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -432,8 +432,8 @@
       .map((it, i) => (it.opt || it.k === 'free' || it.k === 'rest' || isDone(it, d, log) || !(it.k === 'core' || sessionFor(it, d)) ? '' : row(it, i, d))).join('') })).filter((x) => x.rows) : [];
     const past = back.length ? `<div class="past"><div class="past-h">아직 체크 안 한 지난 운동</div>${back.map((x) => { const dt = parse(x.d);
       return `<div class="past-d num">${md(dt)} <span class="muted">${WD[dt.getDay()]}</span></div>${x.rows}`; }).join('')}</div>` : '';
-    const tc = (l, v, s) => `<div class="tc"><span class="l">${l}</span><b class="v num">${v}</b><span class="s num">${s}</span></div>`;
-    const cell = (l, got, goal, unit) => tc(l, `${n0(goal)}<small>${unit}</small>`, got == null ? '기록 전' : `기록 ${n0(got)}${unit}`);
+    const tc = (l, v, s) => `<div class="tc"><span class="l">${l}</span><b class="v num">${v}</b>${s ? `<span class="s num">${s}</span>` : ''}</div>`;
+    const cell = (l, got, goal, unit) => tc(l, `${n0(goal)}<small>${unit}</small>`, got == null ? '' : `기록 ${n0(got)}${unit}`);
     const kv = day ? `<div class="tg-h">Nutrition Targets</div><div class="tg-row n4">${cell('Calories', rec.kcal, day.kcal, 'kcal')}${cell('Carbs', rec.carb, day.carb, 'g')}${cell('Protein', rec.prot, day.prot, 'g')}${cell('Fat', rec.fat, day.fat, 'g')}</div>` : '';
     const slept = mins(rec.sleep);
     return `<div class="grid g2"><div class="plate today">

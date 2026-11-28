@@ -1531,3 +1531,19 @@ ul.sg li { justify-content: flex-start; min-height: 0; }
   .body-tc.more .tc .v { font-size: 0.9rem; }
 }
 #bodyTable .body-h { margin-bottom: 8px; font-size: 0.78rem; } #bodyTable .body-h b { font-size: 0.86rem; } #bodyTable .body-h .chip { font-size: 0.68rem; }
+
+/* ======== 1129t: Today's targets without the grid, one line between nutrition and sleep ======== */
+#today .tg-row { border: 0; }
+#today .tg-row .tc + .tc { border-left: 0; }
+#today .tg-row .tc { min-height: 0; padding: 6px 4px; gap: 6px; justify-content: flex-start; }
+#today .tg-row .tc .l { line-height: 1.3; }
+#today .tg-row .tc .v { line-height: 1.2; }
+#today .tg-row .tc .s { margin-top: -2px; }
+#today .tg-row.n4 { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+#today .soft.tgt .tg-row + .tg-h { margin-top: 18px; }
+#today .soft.tgt .tg-h { margin-bottom: 10px; }
+@media (max-width: 640px) {
+  #today .tg-row .tc { padding: 4px 2px; gap: 5px; }
+  #today .tg-row.n4 { padding-bottom: 14px; }
+  #today .soft.tgt .tg-row + .tg-h { margin-top: 16px; }
+}
