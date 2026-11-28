@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1129x';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1129y';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -419,34 +419,35 @@
       else if (canWrite() && it.k === 'core') act = `<input class="in sm" data-reps inputmode="text" placeholder="12, 10, 8" aria-label="세트별 개수">${ckBtn(key)}`;
       else if (canWrite() && sessionFor(it, d)) act = ckBtn(key);
       return `<div class="todo${it.key ? ' key' : ''}"><span class="kind">${m ? `<b class="num">${m[1]}</b>` : ''}${KIND[it.k] || ''}</span><div class="b"><div class="t">${esc(it.t)}</div><div class="d">${esc(m ? m[2] : it.d || '')}</div></div><div class="act">${act}</div></div>`; };
-    // Today's sessions drawn like the nutrition and sleep cells: kind, session, detail, then the check.
-    const tcell = (k, t, d, act, key) => `<div class="tc tr${key ? ' key' : ''}"><span class="l">${k}</span><b class="v">${t}</b>${d ? `<span class="s">${d}</span>` : ''}${act ? `<span class="act">${act}</span>` : ''}</div>`;
+    // Today's sessions: kind and time, the session, its detail; a check beside the name when done.
+    const titem = (k, t, d, act, key) => `<div class="td-i tr${key ? ' key' : ''}"><span class="l">${k}</span><span class="v"><span class="vt">${t}</span>${act ? `<span class="act">${act}</span>` : ''}</span>${d ? `<span class="s">${d}</span>` : ''}</div>`;
     const cellOf = (it, i) => { const m = /^(\d{1,2}:\d{2})\s*·?\s*(.*)$/.exec(it.d || ''); const de = doneEntry(it, TODAY, log); const key = `${TODAY}|${i}`;
       const act = de ? ckOn : canWrite() && sessionFor(it, TODAY) && it.k !== 'core' ? ckBtn(key) : '';
-      return tcell(`${m ? `<span class="num">${m[1]}</span> · ` : ''}${KIND[it.k] || ''}`, nbs(it.t), nbs(m ? m[2] : it.d || ''), act, it.key); };
+      return titem(`${m ? `<span class="num">${m[1]}</span> · ` : ''}${KIND[it.k] || ''}`, nbs(it.t), nbs(m ? m[2] : it.d || ''), act, it.key); };
     const used = new Set(day ? day.items.map((it) => doneEntry(it, TODAY, log)).filter(Boolean).map((e) => e.id) : []);
     const extra = log.filter((e) => e.date === TODAY && kindOf(e) !== 'other' && !used.has(e.id));
     const extraCell = (e) => { const run = kindOf(e) === 'run';
       const facts = [run ? '' : e.format, e.minutes ? durText(e.minutes) : '', e.pace && `${e.pace}/km`, e.avg_hr && `Avg HR ${e.avg_hr}`].filter(Boolean).map((x) => `<span class="nb">${esc(x)}</span>`).join(' · ');
-      return tcell(KIND[kindOf(e)] || '', esc(run && e.km ? `러닝 ${e.km}km` : e.session), facts, ckOn); };
+      return titem(KIND[kindOf(e)] || '', esc(run && e.km ? `러닝 ${e.km}km` : e.session), facts, ckOn); };
     const cells = (day ? day.items.map((it, i) => (it.k === 'core' || (extra.length && (it.k === 'free' || it.k === 'rest')) ? '' : cellOf(it, i))) : []).concat(extra.map(extraCell)).filter(Boolean);
-    const items = cells.length ? `<div class="tg-row tr-row n${Math.min(cells.length, 3)}">${cells.join('')}</div>` : '<p class="note tr-none">오늘은 정해진 계획이 없어요.</p>';
+    const items = cells.length ? `<div class="td-sess">${cells.join('')}</div>` : '<p class="note">오늘은 정해진 계획이 없어요.</p>';
     // The last three days' planned sessions not checked yet, so a session logged the next day is still one tap (owner only).
     // Runs and classes the Garmin sync already filled count as done and don't show here.
     const back = canWrite() ? [1, 2, 3].map((n) => iso(addDays(parse(TODAY), -n))).map((d) => ({ d, rows: ((plan.days[d] || {}).items || [])
       .map((it, i) => (it.opt || it.k === 'free' || it.k === 'rest' || isDone(it, d, log) || !(it.k === 'core' || sessionFor(it, d)) ? '' : row(it, i, d))).join('') })).filter((x) => x.rows) : [];
     const past = back.length ? `<div class="past"><div class="past-h">아직 체크 안 한 지난 운동</div>${back.map((x) => { const dt = parse(x.d);
       return `<div class="past-d num">${md(dt)} <span class="muted">${WD[dt.getDay()]}</span></div>${x.rows}`; }).join('')}</div>` : '';
-    const pen = (href, label) => `<a class="tg-pen" href="${href}" title="${label}" aria-label="${label}">${PEN_BTN}</a>`;
-    const tc = (l, v, s) => `<div class="tc"><span class="l">${l}</span><b class="v num">${v}</b>${s ? `<span class="s num">${s}</span>` : ''}</div>`;
-    const cell = (l, got, goal, unit) => tc(l, `${n0(goal)}<small>${unit}</small>`, got == null ? '' : `기록 ${n0(got)}${unit}`);
-    const kv = day ? `<div class="tg-g nut"><div class="tg-h">Nutrition Targets${pen('records.html#new', '식단 · 체중 기록')}</div><div class="tg-row n4">${cell('Calories', rec.kcal, day.kcal, 'kcal')}${cell('Carbs', rec.carb, day.carb, 'g')}${cell('Protein', rec.prot, day.prot, 'g')}${cell('Fat', rec.fat, day.fat, 'g')}</div></div>` : '';
+    const pen = (href, label) => `<a class="td-pen" href="${href}" title="${label}" aria-label="${label}">${PEN_BTN}</a>`;
+    const stat = (l, v, sub) => `<div class="td-i"><span class="l">${l}</span><span class="v num">${v}</span>${sub ? `<span class="s num">${sub}</span>` : ''}</div>`;
+    const goal = (l, got, g, unit) => stat(l, `${n0(g)}<small>${unit}</small>`, got == null ? '' : `기록 ${n0(got)}${unit}`);
     const slept = mins(rec.sleep);
-    return `<div class="td-head">${day ? `<span class="chip a">${esc(day.week)}</span>` : ''}<h3 class="date">${NOW.getMonth() + 1}월 ${NOW.getDate()}일 <em>${KO[NOW.getDay()]}요일</em></h3></div>
-      <div class="grid g2"><div class="plate today">
-        <div class="tg-h">Training${pen('log.html#new', '운동 기록')}</div>${items}${past}</div>
-      <div class="soft tgt">${kv}
-      <div class="tg-g slp"><div class="tg-h">Sleep</div><div class="tg-row n2">${tc('Bedtime', plan.targets.bed, `기상 ${plan.targets.wake} · ${plan.targets.sleep} 수면`)}${tc('Last night', slept == null ? '–' : hmHtml(slept), rec.bed ? `${rec.bed} → ${rec.wake || ''}` : '기록 없음')}</div></div></div></div>`;
+    const grp = (k, body, w) => `<div class="td-row"><div class="td-k">${k}${w || ''}</div><div class="td-v">${body}</div></div>`;
+    return `<div class="td-head">${day ? `<span class="td-wk">${esc(day.week)}</span>` : ''}<h3 class="date">${NOW.getMonth() + 1}월 ${NOW.getDate()}일 <em>${KO[NOW.getDay()]}요일</em></h3></div>
+      <div class="td">
+        ${grp('Training', items + (past ? `<div class="today td-past">${past}</div>` : ''), pen('log.html#new', '운동 기록'))}
+        ${day ? grp('Nutrition', `<div class="td-stats n4">${goal('Calories', rec.kcal, day.kcal, 'kcal')}${goal('Carbs', rec.carb, day.carb, 'g')}${goal('Protein', rec.prot, day.prot, 'g')}${goal('Fat', rec.fat, day.fat, 'g')}</div>`, pen('records.html#new', '식단 · 체중 기록')) : ''}
+        ${grp('Sleep', `<div class="td-stats n2">${stat('Bedtime', plan.targets.bed, `기상 ${plan.targets.wake} · ${plan.targets.sleep} 수면`)}${stat('Last night', slept == null ? '–' : hmHtml(slept), rec.bed ? `${rec.bed} → ${rec.wake || ''}` : '기록 없음')}</div>`)}
+      </div>`;
   }
   // This week, one card per day, one check per session. A day is tinted only when every planned session is logged;
   // "1/2" marks a day half done and "미기록" a past day with nothing logged. Bonus items and core work don't count.

@@ -1634,3 +1634,60 @@ ul.sg .s { font-size: 0.72rem; line-height: 1.55; }
   #today .tg-g.nut { padding-right: 0; }
   #today .tg-g.slp { padding-left: 0; border-left: 0; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 }
+
+/* ======== 1129y: Today as a quiet left-aligned sheet: label column, content beside it, no rules ======== */
+#today .td-head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 26px; }
+#today .td-wk { font-size: 0.8rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+#today .td-head .date { margin: 0; font-size: clamp(1.5rem, 1.15rem + 1.6vw, 1.9rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); }
+#today .td-head .date em { font-style: normal; color: var(--accent); }
+
+#today .td { display: grid; gap: 30px; }
+#today .td-row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 24px; align-items: baseline; }
+#today .td-k { display: flex; align-items: center; gap: 6px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); line-height: 1.3; }
+#today .td-pen { display: inline-grid; place-items: center; width: 24px; height: 24px; margin: -6px 0; border-radius: 50%; color: var(--faint); }
+#today .td-pen svg { width: 13px; height: 13px; }
+#today .td-pen:hover { color: var(--accent); background: var(--accent-soft); }
+#today .td-pen:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* an item: small label, the value, a quiet note under it */
+#today .td-i { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; text-align: left; }
+#today .td-i .l { font-size: 0.7rem; font-weight: 500; color: var(--muted); line-height: 1.3; }
+#today .td-i .v { font-size: 1.15rem; font-weight: 700; color: var(--ink); line-height: 1.25; letter-spacing: -0.02em; white-space: nowrap; }
+#today .td-i .v small { margin-left: 2px; font-size: 0.68rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+#today .td-i .s { font-size: 0.72rem; color: var(--muted); line-height: 1.45; }
+#today .td-stats { display: grid; gap: 0 28px; justify-content: start; }
+#today .td-stats.n4 { grid-template-columns: repeat(4, minmax(6.5rem, max-content)); }
+#today .td-stats.n2 { grid-template-columns: repeat(2, minmax(6.5rem, max-content)); }
+
+/* sessions */
+#today .td-sess { display: flex; flex-wrap: wrap; gap: 18px 44px; }
+#today .td-i.tr { flex: 0 1 20rem; }
+#today .td-i.tr .l { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+#today .td-i.tr .v { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 1.02rem; white-space: normal; word-break: keep-all; letter-spacing: -0.01em; }
+#today .td-i.tr.key .v::after { content: "핵심"; font-size: 0.62rem; font-weight: 700; color: var(--accent); }
+#today .td-i.tr .s { font-size: 0.76rem; word-break: keep-all; }
+#today .td-i.tr .act { display: inline-flex; }
+#today .td-i.tr .ck { width: 26px; height: 26px; }
+#today .td-i.tr .ck svg { width: 13px; height: 13px; }
+#today .td-i.tr .ck.on { width: 18px; height: 18px; } #today .td-i.tr .ck.on svg { width: 10px; height: 10px; }
+#today .td-past .past { margin-top: 16px; }
+
+@media (max-width: 640px) {
+  #today .td-head { margin-bottom: 20px; }
+  #today .td { gap: 24px; }
+  #today .td-row { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  #today .td-stats { gap: 0 10px; }
+  #today .td-stats.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #today .td-stats.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #today .td-i .v { font-size: 1rem; }
+  #today .td-i .v small { font-size: 0.6rem; }
+  #today .td-i .l, #today .td-i .s { font-size: 0.66rem; }
+  #today .td-sess { flex-direction: column; gap: 14px; }
+  #today .td-i.tr { flex: none; }
+  #today .td-i.tr .v { font-size: 0.95rem; }
+  #today .td-i.tr .s { font-size: 0.72rem; }
+  #today .td-i.tr .ck { width: 32px; height: 32px; }
+}
+#today .td-i.tr .v { flex-wrap: nowrap; align-items: flex-start; }
+#today .td-i.tr .vt { min-width: 0; }
+#today .td-i.tr .act { margin-top: 0.12em; }
