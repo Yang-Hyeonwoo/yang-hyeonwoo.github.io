@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1129o';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1129p';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -432,15 +432,15 @@
       .map((it, i) => (it.opt || it.k === 'free' || it.k === 'rest' || isDone(it, d, log) || !(it.k === 'core' || sessionFor(it, d)) ? '' : row(it, i, d))).join('') })).filter((x) => x.rows) : [];
     const past = back.length ? `<div class="past"><div class="past-h">아직 체크 안 한 지난 운동</div>${back.map((x) => { const dt = parse(x.d);
       return `<div class="past-d num">${md(dt)} <span class="muted">${WD[dt.getDay()]}</span></div>${x.rows}`; }).join('')}</div>` : '';
-    const cell = (l, got, goal, unit) => `<div><div class="l">${l}</div><div class="v num">${n0(goal)}<small>${unit}</small></div><div class="s num">${got == null ? '아직 기록 전' : `기록 ${n0(got)}${unit}`}</div></div>`;
-    const kv = day ? `<div class="kv">${cell('Calories', rec.kcal, day.kcal, 'kcal')}${cell('Carbs', rec.carb, day.carb, 'g')}${cell('Protein', rec.prot, day.prot, 'g')}${cell('Fat', rec.fat, day.fat, 'g')}</div>` : '';
+    const cell = (l, got, goal, unit) => `<div><div class="l">${l}</div><div class="v num">${n0(goal)}<small>${unit}</small></div><div class="s num">${got == null ? '기록 전' : `기록 ${n0(got)}${unit}`}</div></div>`;
+    const kv = day ? `<div class="tg-h">Nutrition Targets</div><div class="kv tg-n">${cell('Calories', rec.kcal, day.kcal, 'kcal')}${cell('Carbs', rec.carb, day.carb, 'g')}${cell('Protein', rec.prot, day.prot, 'g')}${cell('Fat', rec.fat, day.fat, 'g')}</div>` : '';
     const slept = mins(rec.sleep);
     return `<div class="grid g2"><div class="plate today">
         <div class="chips">${day ? `<span class="chip a">${esc(day.week)}</span>` : ''}</div>
         <h3 class="date">${NOW.getMonth() + 1}월 ${NOW.getDate()}일 <em>${KO[NOW.getDay()]}요일</em></h3>${items}${past}
         <div class="form-foot"><a class="pen-btn" href="log.html#new">${PEN_BTN}<span>${day && day.items.some((it) => doneEntry(it, TODAY, log)) ? '운동 추가 기록' : '운동 기록'}</span></a><a class="pen-btn" href="records.html#new">${PEN_BTN}<span>식단 · 체중 기록</span></a></div></div>
-      <div class="soft tgt"><h3 style="font-size:.95rem;color:var(--ink);margin-bottom:12px">Today's Targets</h3>${kv}
-      <div class="kv" style="margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))"><div><div class="l">Bedtime</div><div class="v num">${plan.targets.bed}</div><div class="s">기상 ${plan.targets.wake} · ${plan.targets.sleep} 수면</div></div>
+      <div class="soft tgt">${kv}
+      <div class="tg-h">Sleep</div><div class="kv tg-s"><div><div class="l">Bedtime</div><div class="v num">${plan.targets.bed}</div><div class="s">기상 ${plan.targets.wake} · ${plan.targets.sleep} 수면</div></div>
       <div><div class="l">Last night</div><div class="v num">${slept == null ? '–' : hmHtml(slept)}</div><div class="s num">${rec.bed ? `${rec.bed} → ${rec.wake || ''}` : '기록 없음'}</div></div></div></div></div>`;
   }
   // This week, one card per day, one check per session. A day is tinted only when every planned session is logged;
@@ -468,12 +468,11 @@
     const wkNow = plan.weeks.find((w) => w.start === iso(monday(NOW)) && w.concept);
     $('#goals').innerHTML = `<div class="dday"><div class="count"><div class="t">${esc(plan.race.name)} · ${esc(plan.race.division)}</div><div class="n num">${ddayText(dday(plan)).replace('-', '<i class="dash"></i>')}</div>
       <div class="r"><span class="lbl">${wkNow ? '이번 주 목표' : '이번 달 테마'}</span><span class="th">${esc(wkNow ? wkNow.concept : cur.theme).split(' · ').map((x) => `<span class="nb">${x}</span>`).join('<span class="sep"> · </span>')}</span><span>${esc(plan.race.date_note)}</span></div></div>
-      <div class="glist"><div class="gl-h">Season Goals</div><ul>${plan.goals.map((g) => `<li><div class="gl-t"><span>${esc(g.label)}</span><em>${esc(g.sub)}</em></div><b class="num">${esc(g.value)}</b></li>`).join('')}</ul></div></div>`;
-    if ($('#goalsM')) $('#goalsM').innerHTML = `<div class="dday">${$('#goals .glist').outerHTML}</div>`;
+      </div>`;
+    if ($('#goalList')) $('#goalList').innerHTML = `<ul class="glist gl-sec">${plan.goals.map((g) => `<li><div class="gl-t"><span>${esc(g.label)}</span><em>${esc(g.sub)}</em></div><b class="num">${esc(g.value)}</b></li>`).join('')}</ul>`;
     const mon = monday(NOW), m0 = iso(mon), mo = NOW.getMonth() + 1;
     const paint = () => {
       $('#today').innerHTML = todayCard(plan, log, daily);
-      const tp = $('#today .plate.today'); if (tp && $('#goalsM')) tp.after($('#goalsM'));     // on a phone the season goals sit right under today's session
       const s = weekRun(mon, plan, log); const wkRows = daily.filter((r) => r.date >= m0 && r.date <= TODAY);
       const wk = wkRows.map((r) => mins(r.sleep)).filter((v) => v != null), kc = wkRows.map((r) => r.kcal).filter((v) => v != null);
       const runM = runSum(log, MONTH0, TODAY);
