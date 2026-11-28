@@ -1466,3 +1466,40 @@ table.wt-str td.dlt.up { color: var(--accent-strong); font-weight: 600; }
   #today .soft.tgt .kv .v small { font-size: 0.58rem; }
   #today .soft.tgt .kv .l, #today .soft.tgt .kv .s { font-size: 0.62rem; }
 }
+
+/* ======== 1129q: targets and season goals as even, centred cells ======== */
+/* Today's targets: two ruled rows, every cell centred both ways, the panel centred against today's session */
+#today .soft.tgt { display: flex; flex-direction: column; justify-content: center; }
+#today .soft.tgt .tg-h { margin: 0 0 8px; text-align: center; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+#today .soft.tgt .tg-row + .tg-h { margin-top: 18px; }
+.tg-row { display: grid; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.tg-row.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tg-row.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tg-row .tc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 78px; padding: 10px 4px; text-align: center; }
+.tg-row .tc + .tc { border-left: 1px solid var(--line-soft); }
+.tg-row .tc .l { font-size: 0.68rem; font-weight: 600; color: var(--muted); line-height: 1.2; }
+.tg-row .tc .v { font-size: 1.12rem; font-weight: 700; color: var(--ink); line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; }
+.tg-row .tc .v small { margin-left: 1px; font-size: 0.64rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.tg-row .tc .s { font-size: 0.66rem; color: var(--muted); line-height: 1.2; white-space: nowrap; }
+@media (max-width: 640px) {
+  .tg-row .tc { min-height: 68px; padding: 8px 2px; gap: 2px; }
+  .tg-row .tc .v { font-size: 0.98rem; }
+  .tg-row .tc .v small { font-size: 0.58rem; }
+  .tg-row .tc .l, .tg-row .tc .s { font-size: 0.62rem; }
+}
+
+/* Season goals: three equal columns, label / time / note, centred */
+ul.sg { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+ul.sg li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 128px; padding: 18px 12px; text-align: center; word-break: keep-all; }
+ul.sg li + li { border-left: 1px solid var(--line-soft); }
+ul.sg .l { font-size: 0.8rem; font-weight: 600; color: var(--ink); line-height: 1.3; }
+ul.sg .v { font-family: var(--display); font-size: 2.1rem; font-weight: 600; color: var(--ink); line-height: 1.1; white-space: nowrap; }
+ul.sg .s { font-size: 0.74rem; color: var(--muted); line-height: 1.45; }
+@media (max-width: 640px) {
+  ul.sg li { min-height: 112px; padding: 14px 4px; gap: 3px; }
+  ul.sg .l { font-size: 0.7rem; }
+  ul.sg .v { font-size: 1.32rem; }
+  ul.sg .s { font-size: 0.62rem; line-height: 1.4; }
+}
+/* the three goals line up row by row: label, time, note start at the same height in every column */
+ul.sg li { justify-content: flex-start; min-height: 0; }
