@@ -1503,3 +1503,19 @@ ul.sg .s { font-size: 0.74rem; color: var(--muted); line-height: 1.45; }
 }
 /* the three goals line up row by row: label, time, note start at the same height in every column */
 ul.sg li { justify-content: flex-start; min-height: 0; }
+
+/* ======== 1129r: InBody Records on top, smaller, oldest to newest ======== */
+#bodyTable > .body-hist:first-child { margin-top: 0; }
+#bodyTable > .body-cmp + .body-h { margin-top: 26px; }
+.body-hist .muted { font-size: 0.74rem; font-weight: 500; margin-left: 2px; }
+.body-cmp table.body-all { font-size: 0.78rem; }
+.body-cmp table.body-all th, .body-cmp table.body-all td { padding: 7px 8px; text-align: center; vertical-align: middle; }
+.body-cmp table.body-all th { font-size: 0.7rem; font-weight: 600; }
+.body-cmp table.body-all td:first-child { text-align: left; }
+.body-cmp table.body-all td small { font-size: 0.64rem; color: var(--muted); }
+@media (max-width: 640px) {
+  .body-cmp table.body-all { font-size: 0.68rem; }
+  .body-cmp table.body-all th, .body-cmp table.body-all td { padding: 6px 3px; }
+  .body-cmp table.body-all th { font-size: 0.6rem; }
+  .body-cmp table.body-all td small { font-size: 0.56rem; }
+}

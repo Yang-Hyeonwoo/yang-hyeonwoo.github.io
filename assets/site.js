@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1129q';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1129r';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -975,15 +975,15 @@
       const seg = cur.seg ? `<div class="body-box"><h4>부위별 근육 <span class="muted">· 표준 대비</span></h4><table class="t body-seg"><tbody>${SEG.filter(([k]) => cur.seg[k]).map(([k, n]) =>
         `<tr><td>${n}</td><td class="r num">${cur.seg[k][0].toFixed(2)}<small>kg</small></td><td class="r num">${cur.seg[k][1].toFixed(1)}<small>%</small></td></tr>`).join('')}</tbody></table></div>` : '';
       const side = cur.target != null ? `<div class="body-box"><h4>체중 조절 <span class="muted">· 결과지 권장</span></h4><dl class="body-dl"><dt>적정 체중</dt><dd class="num">${cur.target.toFixed(1)}<small>kg</small></dd><dt>지방 조절</dt><dd class="num">${sg(cur.fat_ctrl ?? 0)}<small>kg</small></dd><dt>근육 조절</dt><dd class="num">${sg(cur.muscle_ctrl ?? 0)}<small>kg</small></dd></dl></div>` : '';
-      // every InBody 970 sheet side by side, newest first: the only measurements the user compares
+      // every InBody 970 sheet side by side, oldest first: the only measurements the user compares
       const cmpKeys = ['weight', 'muscle', 'fat', 'fat_pct', 'score', 'vfa', 'bmi', 'bmr'].filter((k) => rows.some((r) => r[k] != null));
-      const cmp = rows.length > 1 ? `<h4 class="body-hist">InBody 970 결과지 비교 <span class="muted num">· ${rows.length}회 · ${dot(rows[rows.length - 1].date)}부터</span></h4><div class="scroll-x body-cmp"><table class="t body-all"><thead><tr><th></th>${rows.map((r) => `<th class="r num">${md(parse(r.date))}<br><span class="muted">${r.date.slice(0, 4)}</span></th>`).join('')}</tr></thead><tbody>${cmpKeys.map((k) =>
-        `<tr${['weight', 'muscle', 'fat', 'fat_pct'].includes(k) ? ' class="key"' : ''}><td>${BX[k][0]} <small>${BX[k][1]}</small></td>${rows.map((r) => `<td class="r num">${fmt(k, val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
-      $('#bodyTable').innerHTML = `<p class="body-h">최근 측정 <b class="num">${dot(cur.date)}</b>${cur.device ? ` <span class="chip num">InBody ${esc(cur.device)}</span>` : ''}${prev ? `<span class="num">변화는 직전 측정(${dot(prev.date)}) 대비</span>` : ''}</p>
+      const asc = [...rows].reverse();
+      const cmp = rows.length > 1 ? `<h4 class="body-hist">InBody Records <span class="muted">(InBody 970)</span></h4><div class="scroll-x body-cmp"><table class="t body-all"><thead><tr><th></th>${asc.map((r) => `<th class="num">${dot(r.date)}</th>`).join('')}</tr></thead><tbody>${cmpKeys.map((k) =>
+        `<tr${['weight', 'muscle', 'fat', 'fat_pct'].includes(k) ? ' class="key"' : ''}><td>${BX[k][0]} <small>${BX[k][1]}</small></td>${asc.map((r) => `<td class="num">${fmt(k, val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+      $('#bodyTable').innerHTML = `${cmp}<p class="body-h">최근 측정 <b class="num">${dot(cur.date)}</b>${cur.device ? ` <span class="chip num">InBody ${esc(cur.device)}</span>` : ''}${prev ? `<span class="num">변화는 직전 측정(${dot(prev.date)}) 대비</span>` : ''}</p>
         <div class="kv body-now">${['weight', 'muscle', 'fat', 'fat_pct'].map(tile).join('')}</div>
         ${more.length ? `<div class="kv body-more">${more.map(tile).join('')}</div>` : ''}
-        ${seg || side ? `<div class="body-two">${seg}${side}</div>` : ''}
-        ${cmp}`;
+        ${seg || side ? `<div class="body-two">${seg}${side}</div>` : ''}`;
     };
 
     const bf = $('#bodyForm'); $('#bodyNew').hidden = !canWrite();
