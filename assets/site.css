@@ -1578,3 +1578,59 @@ ul.sg .s { font-size: 0.72rem; line-height: 1.55; }
   .body-tc .tc .v small { font-size: 0.54rem; }
   .body-tc.more .tc .v { font-size: 0.8rem; }
 }
+
+/* ======== 1129x: Today in three matching groups: Training, Nutrition Targets, Sleep ======== */
+#today .td-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 18px; }
+#today .td-head .date { margin: 0; }
+/* the three headings look the same; a small pencil sits at the right end of the ones you can write to */
+#today .tg-h { position: relative; margin: 0 0 10px; text-align: center; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+#today .tg-pen { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--muted); }
+#today .tg-pen svg { width: 14px; height: 14px; }
+#today .tg-pen:hover { color: var(--accent); background: var(--accent-soft); }
+#today .tg-pen:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#today .soft.tgt { justify-content: flex-start; }
+#today .plate.today { display: flex; flex-direction: column; }
+/* sessions: centred like the cells beside them */
+#today .tr-row { border-bottom: 0; padding-bottom: 0; }
+#today .tr-row.n1 { grid-template-columns: minmax(0, 1fr); }
+#today .tr-row.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#today .tr-row.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#today .tc.tr { gap: 6px; padding: 6px 8px; }
+#today .tc.tr .v { font-size: 0.98rem; font-weight: 700; line-height: 1.35; white-space: normal; word-break: keep-all; letter-spacing: -0.01em; }
+#today .tc.tr .s { white-space: normal; word-break: keep-all; font-size: 0.74rem; line-height: 1.5; max-width: 26em; }
+#today .tc.tr .l { text-transform: uppercase; letter-spacing: 0.06em; }
+#today .tc.tr.key .v::after { content: "핵심"; margin-left: 6px; font-size: 0.62rem; font-weight: 700; color: var(--accent); vertical-align: 2px; }
+#today .tc.tr .act { display: flex; justify-content: center; margin-top: 2px; }
+#today .tc.tr .ck { width: 26px; height: 26px; }
+#today .tc.tr .ck svg { width: 13px; height: 13px; }
+#today .tr-none { text-align: center; }
+#today .plate.today .past { margin-top: 16px; }
+@media (min-width: 861px) {
+  #today .plate.today { padding-right: 32px; }
+}
+@media (max-width: 860px) {
+  #today .soft.tgt { padding-top: 18px; margin-top: 18px; }
+  #today .grid.g2 { gap: 0; }
+}
+@media (max-width: 640px) {
+  #today .td-head { margin-bottom: 14px; }
+  #today .tr-row.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #today .tc.tr .v { font-size: 0.9rem; }
+  #today .tc.tr .s { font-size: 0.7rem; }
+  #today .tc.tr .ck { width: 32px; height: 32px; }
+}
+#today .td-head .date { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.1rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); }
+#today .td-head .date em { font-style: normal; color: var(--accent); }
+#today .tc.tr .ck.on { width: 22px; height: 22px; } #today .tc.tr .ck.on svg { width: 11px; height: 11px; }
+/* Training across the top; Nutrition and Sleep side by side under it on a wide screen */
+#today .grid.g2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
+#today .plate.today { padding-right: 0; }
+#today .soft.tgt { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0; margin-top: 20px; padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+#today .tg-g.nut { padding-right: 32px; }
+#today .tg-g.slp { padding-left: 32px; border-left: 1px solid var(--line); }
+#today .tg-g .tg-row.n4 { padding-bottom: 0; border-bottom: 0; }
+@media (max-width: 860px) {
+  #today .soft.tgt { display: block; margin-top: 18px; padding-top: 18px; }
+  #today .tg-g.nut { padding-right: 0; }
+  #today .tg-g.slp { padding-left: 0; border-left: 0; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+}
