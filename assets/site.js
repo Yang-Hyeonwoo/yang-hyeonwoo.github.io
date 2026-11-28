@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1129r';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1129s';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -959,17 +959,16 @@
       const val = (r, k) => (r[k] == null ? null : k === 'fat_pct' ? r[k] * 100 : r[k]);
       const fmt = (k, v) => (v == null ? '' : BX[k][2] === 0 ? Math.round(v).toLocaleString('en-US') : v.toFixed(BX[k][2]));
       const sg = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`;
-      const first970 = [...body].sort((a, b) => (a.date < b.date ? -1 : 1)).find((r) => r.device === '970');
       if (!rows.length) { $('#bodyNote').textContent = ''; $('#bodyTable').innerHTML = '<p class="note">측정 기록이 없어요.</p>'; return; }
       const [cur, prev] = rows;
-      $('#bodyNote').textContent = first970 && first970 !== cur ? `InBody 970 첫 측정(${dot(first970.date)}) 대비 골격근량 ${sg(cur.muscle - first970.muscle)}kg · 체지방 ${sg(cur.fat - first970.fat)}kg` : '';
+      $('#bodyNote').textContent = '';
       // the change since the last earlier measurement that has this number (its date is named when it is not the one just before)
       const delta = (k) => { const v = val(cur, k); if (v == null) return null; const was = rows.slice(1).find((r) => val(r, k) != null); if (!was) return '첫 측정';
         const step = BX[k][2] === 3 ? 0.001 : BX[k][2] === 2 ? 0.01 : BX[k][2] === 0 ? 1 : 0.1; const d = Math.round((v - val(was, k)) / step) * step; const want = BX[k][3];
         const when = was !== prev ? ` <span class="muted">· ${md(parse(was.date))} 대비</span>` : '';
         if (Math.abs(d) < step / 2) return `직전과 같음${when}`;
         return `<span class="${!want ? '' : d * want > 0 ? 'd-good' : 'd-bad'}">${d > 0 ? '+' : '−'}${BX[k][2] === 0 ? Math.round(Math.abs(d)) : Math.abs(d).toFixed(BX[k][2])}${k === 'fat_pct' ? '%p' : BX[k][1]}</span>${when}`; };
-      const tile = (k) => `<div><div class="l">${BX[k][0]}</div><div class="v num">${fmt(k, val(cur, k))}<small>${BX[k][1]}</small></div><div class="s num">${delta(k)}</div></div>`;
+      const tile = (k) => `<div class="tc"><span class="l">${BX[k][0]}</span><b class="v num">${fmt(k, val(cur, k))}<small>${BX[k][1]}</small></b><span class="s num">${delta(k)}</span></div>`;
       const more = ['score', 'vfa', 'bmi', 'bmr'].filter((k) => cur[k] != null);
       const SEG = [['la', '왼팔'], ['ra', '오른팔'], ['tr', '몸통'], ['ll', '왼다리'], ['rl', '오른다리']];
       const seg = cur.seg ? `<div class="body-box"><h4>부위별 근육 <span class="muted">· 표준 대비</span></h4><table class="t body-seg"><tbody>${SEG.filter(([k]) => cur.seg[k]).map(([k, n]) =>
@@ -981,8 +980,8 @@
       const cmp = rows.length > 1 ? `<h4 class="body-hist">InBody Records <span class="muted">(InBody 970)</span></h4><div class="scroll-x body-cmp"><table class="t body-all"><thead><tr><th></th>${asc.map((r) => `<th class="num">${dot(r.date)}</th>`).join('')}</tr></thead><tbody>${cmpKeys.map((k) =>
         `<tr${['weight', 'muscle', 'fat', 'fat_pct'].includes(k) ? ' class="key"' : ''}><td>${BX[k][0]} <small>${BX[k][1]}</small></td>${asc.map((r) => `<td class="num">${fmt(k, val(r, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
       $('#bodyTable').innerHTML = `${cmp}<p class="body-h">최근 측정 <b class="num">${dot(cur.date)}</b>${cur.device ? ` <span class="chip num">InBody ${esc(cur.device)}</span>` : ''}${prev ? `<span class="num">변화는 직전 측정(${dot(prev.date)}) 대비</span>` : ''}</p>
-        <div class="kv body-now">${['weight', 'muscle', 'fat', 'fat_pct'].map(tile).join('')}</div>
-        ${more.length ? `<div class="kv body-more">${more.map(tile).join('')}</div>` : ''}
+        <div class="tg-row n4 body-tc">${['weight', 'muscle', 'fat', 'fat_pct'].map(tile).join('')}</div>
+        ${more.length ? `<div class="tg-row n4 body-tc more">${more.map(tile).join('')}</div>` : ''}
         ${seg || side ? `<div class="body-two">${seg}${side}</div>` : ''}`;
     };
 

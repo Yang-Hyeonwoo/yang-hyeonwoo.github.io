@@ -1519,3 +1519,15 @@ ul.sg li { justify-content: flex-start; min-height: 0; }
   .body-cmp table.body-all th { font-size: 0.6rem; }
   .body-cmp table.body-all td small { font-size: 0.56rem; }
 }
+
+/* ======== 1129s: the latest InBody sheet as two compact ruled rows, like today's targets ======== */
+.body-tc .tc { min-height: 70px; padding: 8px 4px; }
+.body-tc .tc .s { white-space: normal; }
+.body-tc.more { border-top: 0; }
+.body-tc.more .tc .v { font-size: 1rem; font-weight: 600; }
+#bodyTable > .body-tc + .body-two { margin-top: 18px; }
+@media (max-width: 640px) {
+  .body-tc .tc { min-height: 62px; padding: 7px 2px; }
+  .body-tc.more .tc .v { font-size: 0.9rem; }
+}
+#bodyTable .body-h { margin-bottom: 8px; font-size: 0.78rem; } #bodyTable .body-h b { font-size: 0.86rem; } #bodyTable .body-h .chip { font-size: 0.68rem; }
