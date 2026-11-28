@@ -1547,3 +1547,7 @@ ul.sg li { justify-content: flex-start; min-height: 0; }
   #today .tg-row.n4 { padding-bottom: 14px; }
   #today .soft.tgt .tg-row + .tg-h { margin-top: 16px; }
 }
+
+/* ======== 1129u: the day-by-day log starts where the cards' content starts ======== */
+#moLog .mo-log-h, #moLog .mo-b { padding-left: 25px; padding-right: 25px; }
+@media (max-width: 640px) { #moLog .mo-log-h, #moLog .mo-b { padding-left: 19px; padding-right: 19px; } }
