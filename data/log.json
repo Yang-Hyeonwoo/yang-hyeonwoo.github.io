@@ -1488,5 +1488,14 @@
   "garmin": [
    "25230619325"
   ]
+ },
+ {
+  "id": "p1130",
+  "date": "2026-11-30",
+  "session": "Functional Training",
+  "format": "Interval",
+  "minutes": 22,
+  "planned": true,
+  "workout": "4 sets · 4 min on / 2 min off\n#1 Max M Machine\n#2 Max UB KB Complex\n  4 KB Swing\n  3 KB Squat\n  2 KB Thruster\n  1 Burpee over the KB"
  }
 ]
