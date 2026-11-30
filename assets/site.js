@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130zh';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zi';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -764,14 +764,6 @@
     const spTot = spl.reduce((a, [, v]) => a + v, 0);
     const split = `<div class="sp-stack">${spl.map(([k, v], i) => `<i style="flex:${v};background:${SPC[i % SPC.length]}" title="${esc(k)} ${v}"></i>`).join('')}</div>
       <ul class="sp-list">${spl.map(([k, v], i) => `<li><i style="background:${SPC[i % SPC.length]}"></i><span>${esc(k)}</span><b class="num">${v}</b><em class="num">${Math.round(v / spTot * 100)}%</em></li>`).join('')}</ul>`;
-    // first weight vs the heaviest of the last month each lift was trained (best set of reps for bodyweight moves)
-    const LIFTS = [['Bench Press', 'kg'], ['Squat', 'kg'], ['Romanian Deadlift', 'kg'], ['Hip Thrust', 'kg'], ['Dumbbell OHP', 'kg'], ['T-Bar Row', 'kg'], ['Pull-Up', '회']];
-    const rows = LIFTS.map(([name, unit]) => { const pts = [];
-      withSets.forEach((s) => { const l = s.lifts.find((x) => x.name === name); if (!l || !l.sets.length) return;
-        const v = unit === 'kg' ? Math.max(...l.sets.map((x) => x.kg || 0)) : Math.max(...l.sets.map((x) => x.reps)); if (v > 0) pts.push({ d: s.e.date, y: v }); });
-      if (pts.length < 2) return '';
-      const lastM = pts[pts.length - 1].d.slice(0, 7); const end = Math.max(...pts.filter((p) => p.d.slice(0, 7) === lastM).map((p) => p.y)); const start = pts[0].y; const f = (v) => `${+v.toFixed(1)}${unit}`;
-      return `<tr><td><b>${esc(name)}</b></td><td class="num">${f(start)}</td><td class="num"><b>${f(end)}</b></td><td class="num dlt${end > start ? ' up' : ''}">${end > start ? `+${f(end - start)}` : end < start ? `−${f(start - end)}` : '–'}</td><td class="num muted">${pts.length}회</td></tr>`; }).join('');
     const html = `<section class="plate recap" id="wtRecap">
       <h3>웨이트 트레이닝에 집중한 <em>2026</em></h3>
       <p class="lead"><span class="nb">더 무거운 무게, 더 많은 근육량이 목표였던 한 해</span> · <span class="nb">Hyrox를 시작한 11/22 전까지</span></p>
@@ -779,9 +771,7 @@
       <div class="grid g2" style="margin-top:20px">
         <div><h4>Sessions <span class="muted">· 월별 웨이트 일수</span></h4><div class="chart" id="wtMonths"></div></div>
         <div><h4>Split <span class="muted">· 부위별로 한 날 수</span></h4>${split}</div>
-      </div>
-      <h4 style="margin-top:24px">Strength <span class="muted">· 종목별 처음과 최종</span></h4>
-      <div class="scroll-x"><table class="t wt-str"><thead><tr><th>종목</th><th>처음</th><th>최종</th><th>변화</th><th>기록</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+      </div></section>`;
     const draw = () => { const box = $('#wtMonths'); if (!box) return; const ks = Object.keys(by).sort(); const top = Math.max(...ks.map((k) => by[k]));
       barChart(box, ks.map((k) => ({ label: MON[+k.slice(5) - 1], y: by[k], color: by[k] === top ? '#153594' : '#b9cdf0' })), { label: '월별 웨이트 일수', labels: true, h: 170, tip: (b) => `${b.label} · <b>${b.y}</b>일` }); };
     return { html, draw };
