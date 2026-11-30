@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130q';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130r';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -489,27 +489,34 @@
   // purpose: it is the first thing on the site. Weight phases are read from the record (weight rose to a July peak, then fell);
   // the Hyrox phases follow the roadmap.
   const SEASONS = [
-    { no: '01', name: 'Weight Training', tag: 'Build strength &amp; size', aim: '기본기를 다시 다지고, 중량과 근육량을 쌓은 뒤 체지방을 덜어낸 11개월', from: '2026-01-01', to: '2026-11-21', phases: [
-      { n: '재적응', m: '1–2월', to: '2026-02-28', t: 'PT로 웨이트 다시 다지기' },
-      { n: '벌크업', m: '3–7월', to: '2026-07-31', t: '섭취와 체중을 늘리며 중량 올리기' },
-      { n: '커팅', m: '8–11월', to: '2026-11-21', t: '중량은 지키고 체지방 줄이기' }] },
-    { no: '02', name: 'Hyrox Pro', tag: 'Strength kept, engine built', aim: '쌓아 온 근력은 그대로, 근지구력·전환과 러닝을 끌어올려 Pro 무대로', from: '2026-11-22', to: null, phases: [
-      { n: '적응', m: '12월', to: '2027-01-03', t: 'Hyrox Training 적응 · 페이스 찾기' },
-      { n: '빌드업', m: '1–2월', to: '2027-02-28', t: '러닝 거리와 스피드 · 프로 무게' },
-      { n: '10K', m: '3월', to: '2027-04-04', t: '10K 대회' },
-      { n: '레이스', m: '4–5월', to: null, t: '레이스 리허설 · 조절 후 출전' }] },
+    { no: '01', name: 'Weight Training', tag: '더 무겁게, 더 단단하게', aim: '기본기를 다시 다지고, 중량과 근육량을 쌓은 뒤 체지방을 덜어낸 11개월', from: '2026-01-01', to: '2026-11-21', phases: [
+      { n: '재적응', to: '2026-02-28', t: 'PT로 웨이트 다시 다지기' },
+      { n: '벌크업', to: '2026-07-31', t: '섭취와 체중을 늘리며 중량 올리기' },
+      { n: '커팅', to: '2026-11-21', t: '중량은 지키고 체지방 줄이기' }] },
+    { no: '02', name: 'Hyrox Pro', tag: '쌓은 힘을 레이스의 힘으로', aim: '근력은 그대로 두고, 근지구력·전환과 러닝을 끌어올려 Pro 무대로', from: '2026-11-22', to: null, phases: [
+      { n: 'Hyrox 적응', to: '2027-01-03', t: 'Hyrox Training 적응 · 러닝 페이스 찾기' },
+      { n: '러닝 강화', to: '2027-02-28', t: '러닝 거리와 스피드 · 프로 무게' },
+      { n: '10K 대회', to: '2027-04-04', t: '10K 대회 · 목표 페이스 훈련' },
+      { n: '레이스 준비', to: null, t: '레이스 리허설 · 조절 후 출전' }] },
   ];
   function seasonBanner(plan) {
     const days = (a, b) => (parse(b) - parse(a)) / 864e5 + 1;
     const dotD = (d) => d.replace(/-/g, '.');
     const blocks = SEASONS.map((se) => { const to = se.to || plan.race.date; const len = days(se.from, to);
+      const pos = (d) => (((parse(d) - parse(se.from)) / 864e5) / len * 100).toFixed(2);
       let from = se.from;
       const ph = se.phases.map((x) => { const end = x.to || to; const w = days(from, end); const st = TODAY > end ? 'past' : TODAY >= from ? 'now' : 'next';
-        const out = `<div class="ph ${st}" style="flex:${w}" title="${esc(x.t)}"><i></i><b>${x.n}</b><span class="num">${x.m}</span></div>`; from = iso(addDays(parse(end), 1)); return out; }).join('');
+        const out = `<div class="ph ${st}" style="flex:${w}" title="${esc(x.t)}"><i></i><b>${x.n}</b></div>`; from = iso(addDays(parse(end), 1)); return out; }).join('');
+      // months as a scale under the bar: a tick where each month starts, its number in the middle of the month
+      let mo = ''; const s0 = parse(se.from), s1 = addDays(parse(to), 1);
+      for (let m = new Date(s0.getFullYear(), s0.getMonth(), 1); m < s1; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+        const a = m < s0 ? s0 : m, nx = new Date(m.getFullYear(), m.getMonth() + 1, 1), z = nx > s1 ? s1 : nx;
+        if (m >= s0 && m > s0) mo += `<i class="tk" style="left:${pos(iso(m))}%"></i>`;
+        if ((z - a) / 864e5 >= 12) mo += `<span class="ml num" style="left:${(((a - s0) + (z - a) / 2) / 864e5 / len * 100).toFixed(2)}%">${m.getMonth() + 1}</span>`; }
       const now = TODAY >= se.from && TODAY <= to ? `<span class="ss-now" style="left:${((days(se.from, TODAY) - 0.5) / len * 100).toFixed(2)}%">오늘</span>` : '';
       return `<div class="ss ${TODAY > to ? 'done' : TODAY >= se.from ? 'cur' : ''}" style="flex:${len}">
         <div class="ss-k"><span class="num">${se.no}</span>${se.name}</div><div class="ss-d num">${dotD(se.from)} – ${dotD(to)}<span class="ss-st">${TODAY > to ? '완료' : TODAY >= se.from ? '진행 중' : '예정'}</span></div><p class="ss-t">${se.tag}</p><p class="ss-a">${se.aim}</p>
-        <div class="ss-ph">${now}${ph}</div></div>`; }).join('');
+        <div class="ss-ph">${now}<div class="ss-mo">${mo}</div>${ph}</div></div>`; }).join('');
     const race = parse(plan.race.date);
     return `<div class="seasons"><div class="ss-top"><span class="ss-eye">Seasons</span><span class="ss-race num">${esc(plan.race.name)} · ${race.getMonth() + 1}/${race.getDate()}<b>${ddayText(dday(plan))}</b></span></div>
       <div class="ss-row">${blocks}</div></div>`;
