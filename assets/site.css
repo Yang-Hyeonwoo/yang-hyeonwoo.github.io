@@ -1907,3 +1907,9 @@ table.races td.res b.pb-hl { padding: 1px 4px; background: linear-gradient(trans
 .seasons .ss-mo .ml { position: absolute; top: 5px; transform: translateX(-50%); font-size: 0.58rem; line-height: 1; color: rgba(255, 255, 255, 0.42); }
 .seasons .ss-a { margin-top: 3px; }
 @media (max-width: 640px) { .seasons .ph b { margin-top: 28px; font-size: 0.68rem; } .seasons .ss-mo .ml { font-size: 0.54rem; } }
+
+/* ======== 1130s: no taglines; each phase's months in small type under its name, centred ======== */
+.seasons .ss-a { margin-top: 10px; font-size: 0.8rem; color: rgba(255, 255, 255, 0.72); }
+.seasons .ph span { margin-top: 2px; text-align: center; font-size: 0.62rem; color: rgba(255, 255, 255, 0.45); }
+.seasons .ss.done .ph span { color: rgba(255, 255, 255, 0.5); }
+@media (max-width: 640px) { .seasons .ss-a { font-size: 0.74rem; } .seasons .ph span { font-size: 0.58rem; } }
