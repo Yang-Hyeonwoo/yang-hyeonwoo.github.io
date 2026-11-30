@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130s';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130t';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -518,7 +518,7 @@
         <div class="ss-k"><span class="num">${se.no}</span>${se.name}</div><div class="ss-d num">${dotD(se.from)} – ${dotD(to)}<span class="ss-st">${TODAY > to ? '완료' : TODAY >= se.from ? '진행 중' : '예정'}</span></div><p class="ss-a">${se.aim}</p>
         <div class="ss-ph">${now}<div class="ss-mo">${mo}</div>${ph}</div></div>`; }).join('');
     const race = parse(plan.race.date);
-    return `<div class="seasons"><div class="ss-top"><span class="ss-eye">Seasons</span><span class="ss-race num">${esc(plan.race.name)} · ${race.getMonth() + 1}/${race.getDate()}<b>${ddayText(dday(plan))}</b></span></div>
+    return `<div class="seasons"><div class="ss-top"><span class="ss-eye">Chapters</span><span class="ss-race num">${esc(plan.race.name)} · ${race.getMonth() + 1}/${race.getDate()}<b>${ddayText(dday(plan))}</b></span></div>
       <div class="ss-row">${blocks}</div></div>`;
   }
 
