@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130p';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130q';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -489,11 +489,11 @@
   // purpose: it is the first thing on the site. Weight phases are read from the record (weight rose to a July peak, then fell);
   // the Hyrox phases follow the roadmap.
   const SEASONS = [
-    { no: '01', name: 'Weight Training', aim: '근력과 근육량', from: '2026-01-01', to: '2026-11-21', phases: [
+    { no: '01', name: 'Weight Training', tag: 'Build strength &amp; size', aim: '기본기를 다시 다지고, 중량과 근육량을 쌓은 뒤 체지방을 덜어낸 11개월', from: '2026-01-01', to: '2026-11-21', phases: [
       { n: '재적응', m: '1–2월', to: '2026-02-28', t: 'PT로 웨이트 다시 다지기' },
       { n: '벌크업', m: '3–7월', to: '2026-07-31', t: '섭취와 체중을 늘리며 중량 올리기' },
       { n: '커팅', m: '8–11월', to: '2026-11-21', t: '중량은 지키고 체지방 줄이기' }] },
-    { no: '02', name: 'Hyrox Pro', aim: '근력은 지키고 근지구력·러닝 끌어올리기', from: '2026-11-22', to: null, phases: [
+    { no: '02', name: 'Hyrox Pro', tag: 'Strength kept, engine built', aim: '쌓아 온 근력은 그대로, 근지구력·전환과 러닝을 끌어올려 Pro 무대로', from: '2026-11-22', to: null, phases: [
       { n: '적응', m: '12월', to: '2027-01-03', t: 'Hyrox Training 적응 · 페이스 찾기' },
       { n: '빌드업', m: '1–2월', to: '2027-02-28', t: '러닝 거리와 스피드 · 프로 무게' },
       { n: '10K', m: '3월', to: '2027-04-04', t: '10K 대회' },
@@ -508,7 +508,7 @@
         const out = `<div class="ph ${st}" style="flex:${w}" title="${esc(x.t)}"><i></i><b>${x.n}</b><span class="num">${x.m}</span></div>`; from = iso(addDays(parse(end), 1)); return out; }).join('');
       const now = TODAY >= se.from && TODAY <= to ? `<span class="ss-now" style="left:${((days(se.from, TODAY) - 0.5) / len * 100).toFixed(2)}%">오늘</span>` : '';
       return `<div class="ss ${TODAY > to ? 'done' : TODAY >= se.from ? 'cur' : ''}" style="flex:${len}">
-        <div class="ss-k"><span class="num">${se.no}</span>${se.name}</div><div class="ss-d num">${dotD(se.from)} – ${dotD(to)}</div><p class="ss-a">${se.aim}</p>
+        <div class="ss-k"><span class="num">${se.no}</span>${se.name}</div><div class="ss-d num">${dotD(se.from)} – ${dotD(to)}<span class="ss-st">${TODAY > to ? '완료' : TODAY >= se.from ? '진행 중' : '예정'}</span></div><p class="ss-t">${se.tag}</p><p class="ss-a">${se.aim}</p>
         <div class="ss-ph">${now}${ph}</div></div>`; }).join('');
     const race = parse(plan.race.date);
     return `<div class="seasons"><div class="ss-top"><span class="ss-eye">Seasons</span><span class="ss-race num">${esc(plan.race.name)} · ${race.getMonth() + 1}/${race.getDate()}<b>${ddayText(dday(plan))}</b></span></div>
