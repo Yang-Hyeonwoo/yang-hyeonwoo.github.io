@@ -1755,3 +1755,10 @@ table.days td.bw { font-size: 0.74rem; font-weight: 600; }
 @media (max-width: 640px) {
   table.days td.sl .cellbar, table.days td.kc .cellbar, table.days td.bw { font-size: 0.72rem; }
 }
+
+/* ======== 1130i: Korean public holidays in red: the weekday in Daily Records, the date and its name on the log calendar ======== */
+.cal-d.hol .dn { color: #c62828; }
+.cal-top .hol-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.6rem; font-weight: 600; color: #c62828; line-height: 1.2; }
+@media (max-width: 640px) {
+  .cal-top .hol-n { max-width: 100%; font-size: 0.5rem; letter-spacing: -0.02em; }
+}

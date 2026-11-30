@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130h';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130i';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -189,6 +189,15 @@
     return undefined;
   }
   const isDone = (item, date, log) => !!doneEntry(item, date, log);
+  // Korean public holidays, substitute days included (2026: 노동절 and 제헌절 became holidays). HY5 is likely closed on them.
+  const KR_HOL = Object.fromEntries(Object.entries({
+    2023: '01-01 신정|01-21 설날|01-22 설날|01-23 설날|01-24 대체공휴일|03-01 삼일절|05-05 어린이날|05-27 부처님오신날|05-29 대체공휴일|06-06 현충일|08-15 광복절|09-28 추석|09-29 추석|09-30 추석|10-02 임시공휴일|10-03 개천절|10-09 한글날|12-25 성탄절',
+    2024: '01-01 신정|02-09 설날|02-10 설날|02-11 설날|02-12 대체공휴일|03-01 삼일절|04-10 국회의원선거|05-05 어린이날|05-06 대체공휴일|05-15 부처님오신날|06-06 현충일|08-15 광복절|09-16 추석|09-17 추석|09-18 추석|10-01 국군의날|10-03 개천절|10-09 한글날|12-25 성탄절',
+    2025: '01-01 신정|01-27 임시공휴일|01-28 설날|01-29 설날|01-30 설날|03-01 삼일절|03-03 대체공휴일|05-05 어린이날·부처님오신날|05-06 대체공휴일|06-03 대통령선거|06-06 현충일|08-15 광복절|10-03 개천절|10-05 추석|10-06 추석|10-07 추석|10-08 대체공휴일|10-09 한글날|12-25 성탄절',
+    2026: '01-01 신정|02-16 설날|02-17 설날|02-18 설날|03-01 삼일절|03-02 대체공휴일|05-01 노동절|05-05 어린이날|05-24 부처님오신날|05-25 대체공휴일|06-03 지방선거|06-06 현충일|07-17 제헌절|08-15 광복절|08-17 대체공휴일|09-24 추석|09-25 추석|09-26 추석|10-03 개천절|10-05 대체공휴일|10-09 한글날|12-25 성탄절',
+    2027: '01-01 신정|02-06 설날|02-07 설날|02-08 설날|02-09 대체공휴일|03-01 삼일절|05-01 노동절|05-03 대체공휴일|05-05 어린이날|05-13 부처님오신날|06-06 현충일|07-17 제헌절|07-19 대체공휴일|08-15 광복절|08-16 대체공휴일|09-14 추석|09-15 추석|09-16 추석|10-03 개천절|10-04 대체공휴일|10-09 한글날|10-11 대체공휴일|12-25 성탄절|12-27 대체공휴일',
+  }).flatMap(([y, t]) => t.split('|').map((x) => [`${y}-${x.slice(0, 5)}`, x.slice(6)])));
+  const holiday = (ds) => KR_HOL[ds] || '';
   const KIND = { hyrox: 'Hyrox', commute: 'Run', run: 'Run', weights: 'Weight', core: 'Core', rest: 'Rest', free: 'Free' };
   const doneChip = '<span class="chip g">완료</span>';
   const PEN_BTN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
@@ -819,11 +828,12 @@
     // the start of Hyrox training and the end of the weight year, and that day's sleep and kcal together at the foot
     const dayCell = (dt, by, adj) => { if (adj) return '<span class="cal-d adj"></span>'; const ds = iso(dt); const es = by[ds] || []; const wd = dt.getDay(); const r = dayRec[ds] || {}; const sl = mins(r.sleep);
       const cyc = cycled(ds, log.filter((e) => e.date === ds)) && (filter === 'all' || filter === 'cycle');
-      const cls = ['cal-d', ds === TODAY && 'today', ds > TODAY && 'future', (es.length || cyc) && 'has', !es.length && planD && planChips(ds) && 'planned', wd === 6 && 'sat', wd === 0 && 'sun'].filter(Boolean).join(' '); const mark = '';
+      const hol = holiday(ds);
+      const cls = ['cal-d', hol && 'hol', ds === TODAY && 'today', ds > TODAY && 'future', (es.length || cyc) && 'has', !es.length && planD && planChips(ds) && 'planned', wd === 6 && 'sat', wd === 0 && 'sun'].filter(Boolean).join(' '); const mark = '';
       const meta = sl != null || r.kcal != null ? `<span class="cal-m num">${sl != null ? `<span class="sl${sl < 360 ? ' low' : ''}" title="수면 ${esc(r.sleep)}">${MOON}${esc(r.sleep)}</span>` : ''}${r.kcal != null ? `<span class="kc" title="섭취 ${n0(r.kcal)}kcal">${FORK}${n0(r.kcal)}</span>` : ''}</span>` : '';
       const pc = planChips(ds);
       const chips = es.map(tag).join('') + pc + (cyc ? `<span class="p k-cycle" title="체육관까지 자전거 왕복">${BIKE}<span class="lf">Cycle ${CYCLE_KM}km</span><span class="ls">라이딩</span></span>` : '');
-      const inner = `<span class="cal-top"><span class="dn num">${dt.getDate()}</span></span>${mark}<span class="cal-ps">${chips}</span>${meta}`;
+      const inner = `<span class="cal-top"><span class="dn num">${dt.getDate()}</span>${hol ? `<span class="hol-n" title="${esc(hol)}">${esc(hol)}</span>` : ''}</span>${mark}<span class="cal-ps">${chips}</span>${meta}`;
       return !adj && es.length ? `<a class="${cls}" href="#d-${ds}" data-day="${ds}">${inner}</a>` : `<span class="${cls}">${inner}</span>`; };
     // the month's numbers: days trained, days (and for runs times and kilometres) per kind, average sleep and food
     const stats = (ym, rows) => { const inM = rows.filter((e) => e.date.slice(0, 7) === ym && !ahead(e) && e.session !== 'Core');
@@ -938,7 +948,7 @@
         const noteT = [mealsT, r.note].filter(Boolean).join(' · '); const wt = [x.weights, x.etc].filter(Boolean).join(' · ');
         const kc = r.kcal == null ? '' : bar(n0(r.kcal), r.kcal / (g.kcal + 200) * 100, `g${r.kcal > g.kcal + 200 ? ' over2' : r.kcal > g.kcal ? ' over1' : ''}`);
         const mac = (k) => (r[k] == null ? '' : bar(n0(r[k]), r[k] / g[k] * 100, 'g'));
-        const dayLabel = `<b>${md(dt)}</b>`; const wdCell = `<td class="wdc"><span class="wd ${wd === 6 ? 'sat' : wd === 0 ? 'sun' : 'muted'}">${EN[wd]}</span></td>`;
+        const dayLabel = `<b>${md(dt)}</b>`; const hol = holiday(ds); const wdCell = `<td class="wdc"><span class="wd ${wd === 0 || hol ? 'sun' : wd === 6 ? 'sat' : 'muted'}"${hol ? ` title="${esc(hol)}"` : ''}>${EN[wd]}</span></td>`;
         const w1 = hy ? x.hyroxL : x.weights, w2 = hy ? [x.runL, x.cycle, x.weights, x.etc].filter(Boolean).join(' · ') : [x.hyrox, x.runL, x.etc].filter(Boolean).join(' · ');
         const allT = [w1, w2].filter(Boolean).join(' · ');
         const part = (l, t) => (t ? `<div><b>${l}</b><span>${esc(t)}</span></div>` : '');
