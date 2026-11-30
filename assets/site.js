@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130zi';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zj';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -117,6 +117,7 @@
     document.body.append(el(`<footer class="foot"><div class="wrap">© 2026 Hyeonwoo Yang. All rights reserved.</div></footer>`));
     // fetch the other tabs ahead of time, so the first visit to each is as quick as a return visit
     ['', 'plan.html', 'log.html', 'records.html'].forEach((f) => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `${ROOT}training/${f}?v=${VERSION}`; document.head.append(l); });
+    const head = $('.site-head'); if (head) { const hh = () => document.documentElement.style.setProperty('--hh', `${head.offsetHeight}px`); hh(); window.addEventListener('resize', hh); }
     const here = $('.nav a.on'); if (here && here.scrollIntoView) here.scrollIntoView({ block: 'nearest', inline: 'center' });   // on a phone the menu scrolls sideways
     if (!sub) return;
     const dlg = el(`<dialog id="keyDlg"><h3>입력 설정</h3>
@@ -486,7 +487,7 @@
     const cur = [...plan.roadmap].reverse().find((r) => r.from <= TODAY) || plan.roadmap[0];
     const wkNow = plan.weeks.find((w) => w.start === iso(monday(NOW)) && w.concept);
     return `<div class="dday"><div class="count"><div class="t">${esc(plan.race.name)} · ${esc(plan.race.division)}</div><div class="n num">${ddayText(dday(plan)).replace('-', '<i class="dash"></i>')}</div>
-      <div class="r"><span class="lbl">${wkNow ? '이번 주 목표' : '이번 달 테마'}</span><span class="th">${esc(wkNow ? wkNow.concept : cur.theme).split(' · ').map((x) => `<span class="nb">${x}</span>`).join('<span class="sep"> · </span>')}</span><span>${esc(plan.race.date_note)}</span></div></div>
+      <div class="r"><span class="lbl">${wkNow ? '이번 주 목표' : '이번 달 테마'}</span><span class="th">${esc(wkNow ? wkNow.concept : cur.theme).split(' · ').map((x) => `<span class="nb">${x}</span>`).join('<span class="sep"> · </span>')}</span><span class="dd-f"><span>${esc(plan.race.date_note)}</span>${wkNow ? `<a class="wk-go" href="#w-${wkNow.start}">이번 주 계획 →</a>` : ''}</span></div></div>
       </div>`;
   }
   // The year in seasons (top of Home): each season with its aim and its phases on one line, today marked. Kept sparse on
