@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130zp';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zq';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -496,7 +496,7 @@
   // purpose: it is the first thing on the site. Weight phases are read from the record (weight rose to a July peak, then fell);
   // the Hyrox phases follow the roadmap, cut at month ends so they sit on the month ticks.
   const SEASONS = [
-    { no: '01', name: 'Weight Training', aim: '기본기를 다시 다지고, 중량과 근육량을 쌓은 뒤 체지방을 덜어낸 11개월', from: '2026-01-01', to: '2026-11-21', phases: [
+    { no: '01', name: 'Weight Training', aim: '기본기를 다지고, 근육을 키운 뒤 체지방을 덜어낸 11개월', from: '2026-01-01', to: '2026-11-21', phases: [
       { n: '재적응', m: '1–2월', to: '2026-02-28', t: 'PT로 웨이트 다시 다지기' },
       { n: '벌크업', m: '3–7월', to: '2026-07-31', t: '섭취와 체중을 늘리며 중량 올리기' },
       { n: '커팅', m: '8–11월', to: '2026-11-21', t: '중량은 지키고 체지방 줄이기' }] },
