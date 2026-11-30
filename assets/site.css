@@ -1736,3 +1736,15 @@ table.races .pbm.no { visibility: hidden; }
 table.days tr.grp th, table.days tr.grp th.g-sl, table.days tr.grp th.g-nu, table.days tr.grp th.g-wo {
   font-family: inherit; font-style: normal; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em; color: var(--ink); padding: 14px 6px 9px; }
 table.days tr.grp th.gs::before { width: 5px; height: 5px; margin-right: 7px; vertical-align: 0.16em; }
+
+/* ======== 1130g: Daily Records: date and weekday in two columns, each centred ======== */
+table.days td:first-child { text-align: center; }
+table.days td:first-child > b, table.days .dbtn b { width: auto; text-align: center; }
+table.days .dbtn { display: inline-flex; grid-template-columns: none; justify-content: center; padding: 2px 4px; }
+table.days td.wdc { text-align: center; padding-left: 0; padding-right: 0; }
+table.days td.wdc .wd { display: inline; width: auto; min-width: 0; padding: 0; margin: 0; text-align: center; }
+@media (max-width: 640px) {
+  table.days td:first-child { padding-left: 4px; padding-right: 2px; }
+  table.days td.wdc { width: 2.4em; }
+}
+@media (max-width: 640px) { table.days td.wdc .wd { font-size: 0.66rem; } }

@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130f';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130g';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -932,31 +932,31 @@
     const EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     function rowsFor(to, from, hy) { let out = '', month = '', count = 0;
       for (let dt = parse(to); iso(dt) >= from; dt = addDays(dt, -1)) { const ds = iso(dt); count++;
-        if (ds.slice(0, 7) !== month) { month = ds.slice(0, 7); out += `<tr class="month-row"><td colspan="14">${month.slice(0, 4)}년 ${+month.slice(5)}월</td></tr>`; }
+        if (ds.slice(0, 7) !== month) { month = ds.slice(0, 7); out += `<tr class="month-row"><td colspan="15">${month.slice(0, 4)}년 ${+month.slice(5)}월</td></tr>`; }
         const x = ix[ds] || { rec: null, hyrox: '', hyroxL: '', run: '', runL: '', cycle: '', weights: '', etc: '' }; const r = x.rec || {}; const g = goalOf(ds); const wd = dt.getDay(); const sl = mins(r.sleep);
         const mealsT = r.meals ? Object.entries(r.meals).filter(([, v]) => v).map(([k, v]) => `${{ breakfast: '아침', lunch: '점심', snack: '간식', dinner: '저녁', late: '야식' }[k]} ${v}`).join(' · ') : '';
         const noteT = [mealsT, r.note].filter(Boolean).join(' · '); const wt = [x.weights, x.etc].filter(Boolean).join(' · ');
         const kc = r.kcal == null ? '' : bar(n0(r.kcal), r.kcal / (g.kcal + 200) * 100, `g${r.kcal > g.kcal + 200 ? ' over2' : r.kcal > g.kcal ? ' over1' : ''}`);
         const mac = (k) => (r[k] == null ? '' : bar(n0(r[k]), r[k] / g[k] * 100, 'g'));
-        const dayLabel = `<b>${md(dt)}</b><span class="wd ${wd === 6 ? 'sat' : wd === 0 ? 'sun' : 'muted'}">${EN[wd]}</span>`;
+        const dayLabel = `<b>${md(dt)}</b>`; const wdCell = `<td class="wdc"><span class="wd ${wd === 6 ? 'sat' : wd === 0 ? 'sun' : 'muted'}">${EN[wd]}</span></td>`;
         const w1 = hy ? x.hyroxL : x.weights, w2 = hy ? [x.runL, x.cycle, x.weights, x.etc].filter(Boolean).join(' · ') : [x.hyrox, x.runL, x.etc].filter(Boolean).join(' · ');
         const allT = [w1, w2].filter(Boolean).join(' · ');
         const part = (l, t) => (t ? `<div><b>${l}</b><span>${esc(t)}</span></div>` : '');
         const detail = part('Hyrox', hy ? x.hyroxL : x.hyrox) + part('Running', x.runFull) + part('Cycle', hy ? x.cycle : '') + part('Weight', wt) + part('Sleep', r.bed ? `${r.sleep || ''} (${r.bed} → ${r.wake || ''})` : '')
           + part('Nutrition', r.kcal != null ? `${n0(r.kcal)}kcal · 탄 ${r.carb ?? '–'}g · 단 ${r.prot ?? '–'}g · 지 ${r.fat ?? '–'}g` : '') + part('Note', noteT);
-        out += `<tr><td class="num">${canWrite() ? `<button class="dbtn" type="button" data-edit="${ds}" title="이 날 기록 고치기" aria-label="${ds} 기록 고치기">${dayLabel}<span class="pen">${ICON_PEN}</span></button>` : dayLabel}</td>
+        out += `<tr><td class="num">${canWrite() ? `<button class="dbtn" type="button" data-edit="${ds}" title="이 날 기록 고치기" aria-label="${ds} 기록 고치기">${dayLabel}<span class="pen">${ICON_PEN}</span></button>` : dayLabel}</td>${wdCell}
           <td class="num gs sl">${sl == null ? '' : bar(esc(r.sleep), sl / sleepGoal * 100)}</td><td class="num muted d-only">${esc(r.bed || '')}</td><td class="num muted d-only">${esc(r.wake || '')}</td>
           <td class="num gs bw">${r.weight != null ? r.weight.toFixed(2) : ''}</td><td class="num kc">${kc}</td><td class="num d-only">${mac('carb')}</td><td class="num d-only">${mac('prot')}</td><td class="num d-only">${mac('fat')}</td>
           ${clip(w1, 'c gs')}${clip(w2, 'c')}<td class="m-only clip">${esc(allT)}</td>
           <td class="m-only"><button class="xp" type="button" aria-expanded="false" aria-label="${md(dt)} 자세히 보기">▾</button></td></tr>
-          <tr class="more-row" hidden><td colspan="14" class="wrap">${detail || '<span class="muted">추가 기록 없음</span>'}</td></tr>`; }
+          <tr class="more-row" hidden><td colspan="15" class="wrap">${detail || '<span class="muted">추가 기록 없음</span>'}</td></tr>`; }
       return { out, count }; }
-    const tableOf = (body, hy) => `<div class="scroll-x"><table class="t days"><colgroup>${[11, 7, 5.5, 5.5, 7, 8.5, 7, 7, 7, 17, 17.5].map((w) => `<col style="width:${w}%">`).join('')}</colgroup>
-      <thead><tr class="grp"><th></th><th colspan="3" class="gs g-sl">Sleep</th><th colspan="5" class="gs g-nu">Body · Nutrition</th><th colspan="2" class="gs g-wo">Workout</th></tr>
-      <tr><th>날짜</th><th class="gs"><span class="dt">총수면</span><span class="mt">수면</span></th><th class="d-only">취침</th><th class="d-only">기상</th>
+    const tableOf = (body, hy) => `<div class="scroll-x"><table class="t days"><colgroup>${[7, 5, 6.5, 5.5, 5.5, 7, 8.5, 7, 7, 7, 17, 17.5].map((w) => `<col style="width:${w}%">`).join('')}</colgroup>
+      <thead><tr class="grp"><th colspan="2"></th><th colspan="3" class="gs g-sl">Sleep</th><th colspan="5" class="gs g-nu">Body · Nutrition</th><th colspan="2" class="gs g-wo">Workout</th></tr>
+      <tr><th>날짜</th><th>요일</th><th class="gs"><span class="dt">총수면</span><span class="mt">수면</span></th><th class="d-only">취침</th><th class="d-only">기상</th>
         <th class="gs">체중<small>kg</small></th><th>섭취<small>kcal</small></th><th class="d-only">탄수<small>g</small></th><th class="d-only">단백질<small>g</small></th><th class="d-only">지방<small>g</small></th>
         <th class="d-only gs">${hy ? 'Hyrox' : 'Weight'}</th><th class="d-only">${hy ? 'Running &amp; Weight' : 'Cardio'}</th><th class="m-only tl">운동</th><th class="m-only"></th></tr></thead>
-      <tbody>${body || '<tr><td colspan="14" class="muted">기록이 없어요.</td></tr>'}</tbody></table></div>`;
+      <tbody>${body || '<tr><td colspan="15" class="muted">기록이 없어요.</td></tr>'}</tbody></table></div>`;
     function table() {
       const first = daily.length ? daily[0].date : TODAY; const end = iso(addDays(parse(HYROX_START), -1));
       const a = rowsFor(TODAY, HYROX_START, true), b = first <= end ? rowsFor(end, first, false) : { out: '', count: 0 };
