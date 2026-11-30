@@ -1916,3 +1916,14 @@ table.races td.res b.pb-hl { padding: 1px 4px; background: linear-gradient(trans
 
 /* ======== 1130u: race day lives in the Hyrox chapter (D-day beside its status) ======== */
 .seasons .ss-dd { margin-left: 8px; font-weight: 700; color: #fff; }
+
+/* ======== 1130w: the two chapters' bars always on one level, whatever the text above them ======== */
+@media (min-width: 641px) {
+  .seasons .ss { display: flex; flex-direction: column; }
+  .seasons .ss-ph { margin-top: auto; padding-top: 30px; }
+}
+@media (min-width: 641px) {
+  .seasons .ss-ph { padding-top: 0; }
+  .seasons .ss-a { margin-bottom: 30px; }
+}
+@media (min-width: 641px) { .seasons .ss-a { margin-bottom: 34px; } }
