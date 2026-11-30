@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130zm';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zn';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -266,10 +266,10 @@
     const tenK = (plan.goals || []).find((g) => g.label === '10km'); const retest = plan.weeks.filter((w) => w.recovery).pop();
     noteEl.innerHTML = coach(`이번 주 ${cur.y.toFixed(1)} / ${cur.plan || '–'}km${cur.plan ? (left > 0.05 ? ` · ${left.toFixed(1)}km 남음` : ' · 계획 달성') : ''}${nxt ? ` · 다음 주 ${nxt.run_km}km` : ''}`, [
       wk && wk.concept ? `이번 주 · ${wk.concept}` : '',
-      nxt && nxt.recovery ? `다음 주는 회복 주 ${nxt.run_km}km · 거리와 강도 모두 낮추고 몸 회복`
-        : up > 5 ? `다음 주 +${up.toFixed(1)}km · 발바닥·종아리가 아프면 왕복 러닝 1회 빼고 천천히 늘리기` : '',
-      '왕복 러닝·주말 조깅은 심박 150 이하로 편하게 · 빠르게 달리는 건 수요일 하루만',
-      retest && tenK && TODAY <= iso(addDays(parse(retest.start), 6)) ? `1월까지 주 35–40km 바닥 만들기 · ${md(addDays(parse(retest.start), 2))} 5km 재측정 · 19:30 안쪽이면 3월 말 10K ${tenK.value} 도전` : '']);
+      nxt && nxt.recovery ? `다음 주는 회복 주 ${nxt.run_km}km · 거리와 강도 모두 낮추기`
+        : up > 5 ? `다음 주 +${up.toFixed(1)}km · 발바닥·종아리가 아프면 왕복 러닝 1회 빼기`
+        : '왕복 러닝·주말 조깅은 심박 150 이하 · 빠르게 달리는 건 수요일 하루만',
+      retest && tenK && TODAY <= iso(addDays(parse(retest.start), 6)) ? `1월까지 주 35–40km · ${md(addDays(parse(retest.start), 2))} 5km 재측정이 19:30 안쪽이면 10K ${tenK.value} 도전` : '']);
   }
   // Small monthly charts print their values on the marks (o.labels), like the old spreadsheet; every chart also has a hover tooltip.
   const vl = (x, y, t, anchor = 'middle') => `<text class="vl" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">${t}</text>`;
@@ -864,7 +864,7 @@
     const tagText = (e) => { const k = kindOf(e); return k === 'run' ? runLabel(e) : k === 'weights' ? (e.format || 'Weight') : k === 'hyrox' ? hyLabel(e) : e.workout || e.session; };
     const SHORTK = { hyrox: 'Hyrox', run: '러닝', weights: '웨이트', other: '기타' };
     const DUMB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>';
-    const tag = (e) => `<span class="p k-${kindOf(e)}${ahead(e) ? ' plan' : ''}" title="${esc(e.session)}${e.format ? ` · ${esc(e.format)}` : ''}">${kindOf(e) === 'weights' ? DUMB : ''}<span class="lf">${esc(tagText(e))}</span><span class="ls">${SHORTK[kindOf(e)]}</span></span>`;
+    const tag = (e) => `<span class="p k-${kindOf(e)}${ahead(e) ? ' plan' : ''}" title="${esc(e.session)}${e.format ? ` · ${esc(e.format)}` : ''}"><span class="lf">${esc(tagText(e))}</span><span class="ls">${SHORTK[kindOf(e)]}</span></span>`;
     const BIKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9l3 8h-1M14 6h2.5"/></svg>';
     const MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 1.8a6.3 6.3 0 1 0 3.7 10.6A5.2 5.2 0 0 1 10.5 1.8Z" fill="currentColor"/></svg>';
     const FORK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5v5a1.7 1.7 0 0 0 1.2 1.6V14.5h1.4V8.1A1.7 1.7 0 0 0 7.8 6.5v-5H6.8v4.3H6.2V1.5H5.4v4.3h-.6V1.5Zm6.6 0c-1.3.6-2 2.3-2 4.2 0 1.2.5 2.2 1.3 2.6v6.2h1.4v-13Z" fill="currentColor"/></svg>';
@@ -877,7 +877,7 @@
     const planText = (it) => (it.k === 'hyrox' ? it.t.replace('Hyrox Training · ', 'Hyrox ') : it.k === 'weights' ? 'Upper' : it.t.replace('체육관 왕복 러닝', '왕복 러닝'));
     const planChips = (ds) => { const day = planD && planD.days[ds]; if (!day || ds < TODAY) return '';
       const chips = day.items.filter((it) => ['hyrox', 'run', 'commute', 'weights'].includes(it.k) && !it.opt && !doneEntry(it, ds, log) && (filter === 'all' || filter === planTone(it)))
-        .map((it) => `<span class="p k-${planTone(it)} plan" title="계획 · ${esc(it.t)}">${it.k === 'weights' ? DUMB : ''}<span class="lf">${esc(planText(it))}</span><span class="ls">${SHORTK[planTone(it)]}</span></span>`).join('');
+        .map((it) => `<span class="p k-${planTone(it)} plan" title="계획 · ${esc(it.t)}"><span class="lf">${esc(planText(it))}</span><span class="ls">${SHORTK[planTone(it)]}</span></span>`).join('');
       // a class day with no run planned: the trip to the gym and back is by bike (shown until the day itself says so)
       const es = log.filter((e) => e.date === ds && !e.deleted);
       const bike = ds >= CYCLE_FROM && day.items.some((it) => it.k === 'hyrox') && !day.items.some((it) => (it.k === 'commute' || it.k === 'run') && !it.opt) && !es.some(isRun) && !cycled(ds, es) && (filter === 'all' || filter === 'cycle');
@@ -890,7 +890,7 @@
       const cls = ['cal-d', hol && 'hol', ds === TODAY && 'today', ds > TODAY && 'future', (es.length || cyc) && 'has', !es.length && planD && planChips(ds) && 'planned', wd === 6 && 'sat', wd === 0 && 'sun'].filter(Boolean).join(' '); const mark = '';
       const meta = sl != null || r.kcal != null ? `<span class="cal-m num">${sl != null ? `<span class="sl${sl < 360 ? ' low' : ''}" title="수면 ${esc(r.sleep)}">${MOON}${esc(r.sleep)}</span>` : ''}${r.kcal != null ? `<span class="kc" title="섭취 ${n0(r.kcal)}kcal">${FORK}${n0(r.kcal)}</span>` : ''}</span>` : '';
       const pc = planChips(ds);
-      const chips = es.map(tag).join('') + pc + (cyc ? `<span class="p k-cycle" title="체육관까지 자전거 왕복">${BIKE}<span class="lf">Cycle ${CYCLE_KM}km</span><span class="ls">라이딩</span></span>` : '');
+      const chips = es.map(tag).join('') + pc + (cyc ? `<span class="p k-cycle" title="체육관까지 자전거 왕복"><span class="lf">Cycle ${CYCLE_KM}km</span><span class="ls">라이딩</span></span>` : '');
       const inner = `<span class="cal-top"><span class="dn num">${dt.getDate()}</span>${hol ? `<span class="hol-n" title="${esc(hol)}">${esc(hol)}</span>` : ''}</span>${mark}<span class="cal-ps">${chips}</span>${meta}`;
       return !adj && es.length ? `<a class="${cls}" href="#d-${ds}" data-day="${ds}">${inner}</a>` : `<span class="${cls}">${inner}</span>`; };
     // the month's numbers: days trained, days (and for runs times and kilometres) per kind, average sleep and food
@@ -915,7 +915,7 @@
           <button class="cal-nav" type="button" data-go="1" aria-label="다음 달"${ym >= hi ? ' disabled' : ''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>${ym !== TODAY.slice(0, 7) ? '<button class="btn line sm cal-today" type="button" data-go="0">이번 달</button>' : ''}</div>
         ${stats(ym, rows)}
         <div class="cal"><div class="cal-w">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((w, i) => `<span${i === 6 ? ' class="sat"' : i === 0 ? ' class="sun"' : ''}>${w}</span>`).join('')}</div><div class="cal-g">${cells}</div>
-        <div class="cal-lg">${['hyrox', 'run', 'weights'].map((k) => `<span class="k-${k}"><i></i>${NAMES[k]}</span>`).join('')}<span class="k-cycle"><i></i>Cycle</span><span class="m">${MOON}수면 · ${FORK}섭취 kcal</span></div></div>
+        <div class="cal-lg"><span class="m">${MOON}수면 <em class="low">· 주황은 6시간 미만</em></span><span class="m">${FORK}섭취 kcal</span></div></div>
         ${notes.length ? `<p class="cal-note">${notes.join('<br>')}</p>` : ''}</div>`; };
     const minYM = () => (log.length ? log.reduce((m, e) => (e.date < m ? e.date : m), TODAY).slice(0, 7) : TODAY.slice(0, 7));
     const maxYM = () => [log.reduce((m, e) => (e.date > m ? e.date : m), TODAY), ...(planD ? Object.keys(planD.days) : [])].reduce((m, d) => (d > m ? d : m)).slice(0, 7);
@@ -1006,17 +1006,19 @@
         const mealsT = [['아침', ml.breakfast], ['점심', ml.lunch], ['저녁', ml.dinner], ['간식', snk]].filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ');
         const noteT = [mealsT, r.note].filter(Boolean).join(' · '); const wt = [x.weights, x.etc].filter(Boolean).join(' · ');
         const kc = r.kcal == null ? '' : bar(n0(r.kcal), r.kcal / (g.kcal + 200) * 100, `g${r.kcal > g.kcal + 200 ? ' over2' : r.kcal > g.kcal ? ' over1' : ''}`);
-        const mac = (k) => (r[k] == null ? '' : bar(n0(r[k]), r[k] / g[k] * 100, 'g'));
+        const mac = (k) => (r[k] == null ? '' : n0(r[k]));
         const dayLabel = `<b>${md(dt)}</b>`; const hol = holiday(ds); const wdCell = `<td class="wdc"><span class="wd ${wd === 0 || hol ? 'sun' : wd === 6 ? 'sat' : 'muted'}"${hol ? ` title="${esc(hol)}"` : ''}>${EN[wd]}</span></td>`;
         const w1 = hy ? x.hyroxL : x.weights, w2 = hy ? [x.runL, x.cycle, x.weights, x.etc].filter(Boolean).join(' · ') : [x.hyrox, x.runL, x.etc].filter(Boolean).join(' · ');
         const allT = [w1, w2].filter(Boolean).join(' · ');
+        const kmRun = (x.log || []).filter(isRun).reduce((a, e) => a + (Number(e.km) || 0), 0);
+        const shortT = [hy ? x.hyroxL : x.weights, hy ? '' : x.hyrox && 'Hyrox', kmRun ? `러닝 ${kmRun.toFixed(1)}km` : x.run && '러닝', hy && x.cycle && '라이딩', hy && x.weights && '웨이트', x.etc && '기타'].filter(Boolean).join(' · ');
         const part = (l, t) => (t ? `<div><b>${l}</b><span>${esc(t)}</span></div>` : '');
         const detail = part('Hyrox', hy ? x.hyroxL : x.hyrox) + part('Running', x.runFull) + part('Cycle', hy ? x.cycle : '') + part('Weight', wt) + part('Sleep', r.bed ? `${r.sleep || ''} (${r.bed} → ${r.wake || ''})` : '')
           + part('Nutrition', r.kcal != null ? `${n0(r.kcal)}kcal · 탄 ${r.carb ?? '–'}g · 단 ${r.prot ?? '–'}g · 지 ${r.fat ?? '–'}g` : '') + part('Note', noteT);
         out += `<tr><td class="num">${canWrite() ? `<button class="dbtn" type="button" data-edit="${ds}" title="이 날 기록 고치기" aria-label="${ds} 기록 고치기">${dayLabel}<span class="pen">${ICON_PEN}</span></button>` : dayLabel}</td>${wdCell}
           <td class="num gs sl">${sl == null ? '' : bar(esc(r.sleep), sl / sleepGoal * 100)}</td><td class="num muted d-only">${esc(r.bed || '')}</td><td class="num muted d-only">${esc(r.wake || '')}</td>
           <td class="num gs bw">${r.weight != null ? r.weight.toFixed(2) : ''}</td><td class="num kc">${kc}</td><td class="num d-only">${mac('carb')}</td><td class="num d-only">${mac('prot')}</td><td class="num d-only">${mac('fat')}</td>
-          ${clip(w1, 'c gs')}${clip(w2, 'c')}<td class="m-only clip">${esc(allT)}</td>
+          ${clip(w1, 'c gs')}${clip(w2, 'c')}<td class="m-only clip" title="${esc(allT)}">${esc(shortT)}</td>
           <td class="m-only"><button class="xp" type="button" aria-expanded="false" aria-label="${md(dt)} 자세히 보기">▾</button></td></tr>
           <tr class="more-row" hidden><td colspan="15" class="wrap">${detail || '<span class="muted">추가 기록 없음</span>'}</td></tr>`; }
       return { out, count }; }
@@ -1031,8 +1033,15 @@
       const a = rowsFor(TODAY, HYROX_START, true), b = first <= end ? rowsFor(end, first, false) : { out: '', count: 0 };
       const dot = (d) => d.replace(/-/g, '.');
       $('#dayCount').textContent = '';
-      $('#dayList').innerHTML = `<h3 class="dl-h">Hyrox Training <span class="num">${dot(HYROX_START)} – ${dot(plan.race.date)}</span></h3>${tableOf(a.out, true)}`
-        + (b.count ? `<h3 class="dl-h second">Weight Training <span class="num">2026.01.01 – ${dot(end)}</span></h3>${tableOf(b.out, false)}` : '');
+      const rb = $('#recapBox'); if (rb) rb.remove();     // kept across a re-render, with its chart
+      $('#dayList').innerHTML = `<h3 class="dl-h">Hyrox Training <span class="num">${dot(HYROX_START)} – ${dot(plan.race.date)}</span></h3>
+        <p class="note days-key">수면 막대는 목표 ${plan.targets.sleep} 대비 · 섭취는 목표를 넘으면 <b class="k1">주황</b>, 200kcal 넘게 넘으면 <b class="k2">빨강</b></p>${tableOf(a.out, true)}`
+        + (b.count ? `<h3 class="dl-h second">Weight Training <span class="num">2026.01.01 – ${dot(end)}</span></h3><div id="recapSlot"></div>${tableOf(b.out, false)}` : '');
+      const slot = $('#recapSlot'); if (slot && rb) { slot.append(rb); if ($('#recapSec')) $('#recapSec').hidden = true; }
+      const t2 = document.querySelectorAll('#dayList table.days')[1];
+      if (t2) { t2.classList.add('fold'); let seen = 0, shut = false;
+        t2.querySelectorAll('tbody > tr').forEach((tr) => { if (tr.classList.contains('month-row')) { shut = seen++ > 0; tr.classList.toggle('shut', shut); tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.setAttribute('aria-expanded', String(!shut)); }
+          else tr.classList.toggle('mh', shut); }); }
     }
     // The form remembers what it showed when it was filled. Saving writes only the fields changed since then, so a form left open
     // (or opened from an older copy) never blanks what another device saved in the meantime.
@@ -1100,7 +1109,11 @@
     if (LOCAL && !token()) $('#dayPreview').hidden = false;
     $('#dayNew').onclick = () => open(TODAY); $('#dayCancel').onclick = () => { $('#dayFormWrap').hidden = true; };
     // a row opens to show everything written for that day; the date itself opens the form
+    const foldMonth = (mr) => { const shut = !mr.classList.contains('shut'); mr.classList.toggle('shut', shut); mr.setAttribute('aria-expanded', String(!shut));
+      for (let r = mr.nextElementSibling; r && !r.classList.contains('month-row'); r = r.nextElementSibling) r.classList.toggle('mh', shut); };
+    $('#dayList').onkeydown = (ev) => { const mr = ev.target.closest('table.days.fold tr.month-row'); if (mr && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); foldMonth(mr); } };
     $('#dayList').onclick = (ev) => { const b = ev.target.closest('[data-edit]'); if (b) { open(b.dataset.edit); return; }
+      const mr = ev.target.closest('table.days.fold tr.month-row'); if (mr) { foldMonth(mr); return; }
       // a row opens only on a phone, where bed, wake and the macros have no column of their own; on a wide screen everything is already in the row
       if (!matchMedia('(max-width: 640px)').matches) return;
       const tr = ev.target.closest('tbody tr'); if (!tr || tr.classList.contains('month-row') || tr.classList.contains('more-row')) return;

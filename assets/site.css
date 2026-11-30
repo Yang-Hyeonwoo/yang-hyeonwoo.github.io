@@ -2092,3 +2092,23 @@ table.races th:last-child, table.races td.res { padding-right: 30px; }
 .plan-items .pd.hd1 { color: var(--text); font-weight: 500; }
 @media (min-width: 861px) { .plan-week ul.plan-items.pi2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: start; } }
 #paces table.t td:last-child, #paces table.t th:last-child { text-align: left; padding-left: 18px; }
+
+/* ======== 1130zn: Training Log and Daily Records. Outline month arrows, one legend, chips without icons;
+   the weight-training table folds by month with its recap above it; a line that explains the colours ======== */
+.calbox .cal-head .cal-nav { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+.calbox .cal-head .cal-nav:hover:not(:disabled) { background: var(--bg-soft); border-color: rgba(0, 0, 0, 0.2); }
+.calbox .cal-head .cal-nav:disabled { background: #fff; color: var(--faint, #b0b0b8); border-color: var(--line-soft); }
+.cal-lg { justify-content: flex-end; gap: 4px 14px; }
+.cal-lg .m, .cal-lg .m:first-of-type { margin-left: 0; color: var(--muted); }
+.cal-lg em.low { font-style: normal; color: #c2610f; }
+.days-key { margin: -2px 0 10px; font-size: 0.72rem; color: var(--muted); }
+.days-key b { font-weight: 600; } .days-key .k1 { color: #c2610f; } .days-key .k2 { color: #c62828; }
+#recapSlot { margin: 6px 0 22px; } #recapSlot:empty { display: none; }
+table.days tr.mh { display: none; }
+table.days.fold tr.month-row td { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+table.days.fold tr.month-row td::after { content: ""; position: absolute; right: 12px; top: 50%; width: 7px; height: 7px; margin-top: -1px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: translateY(-50%) rotate(-135deg); transition: transform 0.2s ease; }
+table.days.fold tr.month-row.shut td::after { margin-top: -3px; transform: translateY(-50%) rotate(45deg); }
+table.days.fold tr.month-row:hover td { color: var(--accent); }
+table.days.fold tr.month-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Daily Records lines up with the other pages (the wide table still fits: 2 of 434 workout cells clip, with a tooltip) */
+@media (min-width: 1240px) { body[data-page="records"] .wrap { max-width: 1080px; } }
