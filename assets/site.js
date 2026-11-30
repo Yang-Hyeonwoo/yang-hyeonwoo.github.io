@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130i';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130j';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -646,7 +646,8 @@
         const items = extra.length ? day.items.map((it, j) => (it.k === 'free' || it.k === 'rest' ? '' : planned[j])).join('') + extra.map(xli).join('') : planned.join('');
         const r = recOf[d]; const ate = r && r.kcal != null ? r : null;      // what was really eaten, under the day's target
         const kc = `${n0(day.kcal)}kcal`;
-        return `<tr><td class="dcol"><span class="dw">${WD[dt.getDay()]}</span><span class="dd num">${md(dt)}</span></td><td class="tr"><ul class="plan-items pi2">${items}</ul><div class="m-nut num">${ate ? nbs(`목표 ${kc} · 기록 ${n0(ate.kcal)}kcal`) : kc}</div></td>
+        const hol = holiday(d);      // HY5 is likely closed on a public holiday
+        return `<tr${hol ? ' class="hol"' : ''}><td class="dcol"><span class="dw">${WD[dt.getDay()]}</span><span class="dd num">${md(dt)}</span>${hol ? `<span class="dh">${esc(hol)}</span>` : ''}</td><td class="tr"><ul class="plan-items pi2">${items}</ul><div class="m-nut num">${ate ? nbs(`목표 ${kc} · 기록 ${n0(ate.kcal)}kcal`) : kc}</div></td>
           <td class="num d-only nut"><b>${n0(day.kcal)}</b>kcal${ate ? `<span class="ate">기록 <b>${n0(ate.kcal)}</b></span>` : ''}</td></tr>`; }).join('');
       return `<section class="plate plan-week${w.start === thisMon ? ' now' : ''}" id="w-${w.start}"><div class="hd"><div class="hd-t"><h3>${esc(w.label)}</h3><span class="wkno num">${wi + 1}주차</span><span class="num muted">${md(mon)}–${md(addDays(mon, 6))}</span>${w.recovery ? '<span class="tag w">회복 주</span>' : ''}${w.start === thisMon ? '<span class="tag a">이번 주</span>' : ''}</div>
         <div class="hd-r">러닝 기본 <b class="num">${w.run_km}km</b><span class="sep"> · </span>${nbs(w.run_note, ' + ')}${w.bonus_km ? `<span class="sep"> · </span><span class="nb">보너스 +${w.bonus_km}km</span>` : ''}</div></div>

@@ -1762,3 +1762,8 @@ table.days td.bw { font-size: 0.74rem; font-weight: 600; }
 @media (max-width: 640px) {
   .cal-top .hol-n { max-width: 100%; font-size: 0.5rem; letter-spacing: -0.02em; }
 }
+
+/* ======== 1130j: Plan weeks: a public holiday's day in red, its name under the date ======== */
+.plan-week tr.hol td.dcol .dw, .plan-week tr.hol td.dcol .dd { color: #c62828; }
+.plan-week td.dcol .dh { display: block; margin-top: 3px; font-size: 0.64rem; font-weight: 600; line-height: 1.25; color: #c62828; white-space: normal; word-break: keep-all; }
+@media (max-width: 640px) { .plan-week td.dcol .dh { font-size: 0.58rem; } }
