@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130x';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130y';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -255,13 +255,13 @@
       bars.push({ label: md(m), tipx: `${weekLabel(m)} (${md(m)}–${md(addDays(m, 6))})`, y: st.km, plan: st.meta ? st.meta.run_km : 0, cur: i === 0 }); }
     const done4 = bars.slice(-5, -1); const avg4 = done4.reduce((a, b) => a + b.y, 0) / done4.length; const cur = bars[bars.length - 1];
     nowEl.innerHTML = `${cur.y.toFixed(1)}<small>km · 이번 주${cur.plan ? ` / 기본 계획 ${cur.plan}km` : ''}</small><span class="hd-d num"><b>${avg4.toFixed(1)}km</b><em>지난 4주 평균</em></span>`;
-    barChart(chartEl, bars, { label: '주간 러닝 거리', labels: true, wide: true, h: 220, color: PAGE === 'log' ? '#3567cf' : KINDS[1].color, vfmt: (v) => (v >= 10 ? v.toFixed(0) : v.toFixed(1)),
+    barChart(chartEl, bars, { label: '주간 러닝 거리', labels: true, wide: true, h: 220, color: PAGE === 'log' ? '#3567cf' : KINDS[1].color, vfmt: (v) => v.toFixed(1),
       tip: (b) => `${b.tipx} · <b>${b.y.toFixed(1)}</b>km${b.plan ? ` (기본 계획 ${b.plan}km)` : ''}${b.cur ? ' · 진행 중' : ''}` });
     if (!noteEl) return;
     const nxt = plan.weeks.find((w) => w.start === iso(addDays(mon, 7))); const left = cur.plan ? Math.max(0, cur.plan - cur.y) : 0;
     const rec = plan.weeks.filter((w) => w.recovery && w.start > iso(mon)).map((w) => `${md(parse(w.start))} 주 ${Math.round(w.run_km)}km`).join(', ');
     noteEl.innerHTML = coach(`이번 주 ${cur.y.toFixed(1)} / ${cur.plan || '–'}km${cur.plan ? (left > 0.05 ? ` · ${left.toFixed(1)}km 남음` : ' · 계획 달성') : ''}${nxt ? ` · 다음 주 ${nxt.run_km}km` : ''}`, [
-      nxt && cur.plan && nxt.run_km > cur.plan * 1.3 ? '이번 주는 대회 직후라 줄인 주 · 다음 주부터 기본 계획 거리' : '',
+      nxt && cur.plan && nxt.run_km > cur.plan * 1.3 ? '이번 주는 거리를 줄인 주 · 다음 주부터 기본 계획 거리' : '',
       `그 뒤로 한 주 +2–3km · 3주 올리고 1주 줄이기${rec ? ` · 회복 주 ${rec.replace(/ 주 /g, ' ')}` : ''}`,
       '왕복 러닝은 놓쳐도 보충 없이 · 수요일 포인트 훈련은 꼭']);
   }
