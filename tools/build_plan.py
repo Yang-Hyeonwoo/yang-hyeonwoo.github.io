@@ -129,7 +129,7 @@ plan = {
     "race": {"name": "HYROX Incheon", "division": "Pro Single", "date": "2027-05-14",      # Pro Single is on Friday (the user, 2026-11-28)
              "date_note": "5/14 Fri · Pro Single 출전"},
     "goals": [
-        {"label": "Hyrox Pro Single", "value": "1:15:00", "sub": "2027년 5월 14일 · HYROX Incheon"},
+        {"label": "Hyrox Pro Single", "value": "1:15:00", "sub": "2027.05.14 · HYROX Incheon"},
         {"label": "10km", "value": "37:59", "sub": "3월 말~4월 초 대회"},
         {"label": "Body", "value": "67–68kg", "sub": "체지방 10–12% · 2월 말까지"},
     ],

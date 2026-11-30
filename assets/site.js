@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130zj';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zl';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -114,7 +114,7 @@
       </button></div></header>` : `<header class="site-head"><div class="wrap">
       <a class="brand" href="${ROOT}">Hyeonwoo <em>Yang</em></a>
       <nav class="nav" aria-label="주 메뉴"><a href="${CFG.research}">Research</a><a href="${ROOT}training/">Fitness Tracker</a></nav></div></header>`));
-    document.body.append(el(`<footer class="foot"><div class="wrap">© 2026 Hyeonwoo Yang. All rights reserved.</div></footer>`));
+    document.body.append(el(`<footer class="foot"><div class="wrap">${sub ? `<p class="foot-l"><a class="foot-main" href="${ROOT}">← Main</a><button type="button" id="keyLink">입력 설정</button></p>` : ''}© 2026 Hyeonwoo Yang. All rights reserved.</div></footer>`));
     // fetch the other tabs ahead of time, so the first visit to each is as quick as a return visit
     ['', 'plan.html', 'log.html', 'records.html'].forEach((f) => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `${ROOT}training/${f}?v=${VERSION}`; document.head.append(l); });
     const head = $('.site-head'); if (head) { const hh = () => document.documentElement.style.setProperty('--hh', `${head.offsetHeight}px`); hh(); window.addEventListener('resize', hh); }
@@ -128,6 +128,7 @@
       <div class="form-foot"><button class="btn" id="keySave" type="button">저장</button><button class="btn line" id="keyDel" type="button">이 기기에서 지우기</button>
       <button class="btn line" id="keyClose" type="button">닫기</button></div><p class="note" id="keyMsg" style="margin-top:12px"></p></dialog>`);
     document.body.append(dlg);
+    $('#keyLink').onclick = () => $('#keyBtn').click();
     $('#keyBtn').onclick = () => { $('#keyMsg').textContent = token() ? '이 기기에 토큰이 저장되어 있어요.' : ''; dlg.showModal(); };
     $('#keyClose').onclick = () => dlg.close();
     if ($('#syncBtn')) $('#syncBtn').onclick = () => garminSync($('#syncBtn'));
@@ -178,7 +179,7 @@
   const FORMATS = ['AMRAP', 'For Time', 'EMOM', 'Timed Sets', 'Interval', 'Chipper', 'Strength', 'Steady', 'Upper Body', 'Lower Body', 'Full Body'];
   const isRun = (e) => RUNS.includes(e.session);
   const kindOf = (e) => (HYROX.includes(e.session) ? 'hyrox' : isRun(e) ? 'run' : e.session === 'Weight Training' ? 'weights' : 'other');
-  const KINDS = [{ k: 'hyrox', name: 'Hyrox', color: '#153594' }, { k: 'run', name: 'Running', color: '#4487eb' }, { k: 'weights', name: 'Weight', color: '#abcbf4' }];   // checked for colour-blind separation
+  const KINDS = [{ k: 'hyrox', name: 'Hyrox', color: '#153594' }, { k: 'run', name: 'Running', color: '#7fb596' }, { k: 'weights', name: 'Weight', color: '#cdd2da' }];   // checked for colour-blind separation
   // The log entry that makes a plan item count as done (none = not done yet).
   function doneEntry(item, date, log) {
     const next = item.wk ? iso(addDays(parse(date), 1)) : '';      // the weekend run may be done on Sunday instead
@@ -284,7 +285,7 @@
     const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
     const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(xs[i]).toFixed(1)} ${Y(p.y).toFixed(1)}`).join(' ');
     const grid = [0, 0.5, 1].map((f) => { const v = Math.min(...ys) + f * (Math.max(...ys) - Math.min(...ys) || 1); return `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(0,0,0,.06)"/><text class="ax" x="${L - 6}" y="${Y(v) + 3.5}" text-anchor="end">${o.fmt(v)}</text>`; }).join('');
-    const every = o.labels ? (o.every || Math.ceil(n / Math.floor((W - 50) / 40))) : 0; const on = (i) => every && (n - 1 - i) % every === 0;
+    const every = o.labels ? (o.every || Math.ceil(n / Math.floor((W - 50) / 40))) : 0; const iHi = ys.indexOf(Math.max(...ys)), iLo = ys.indexOf(Math.min(...ys)); const on = (i) => every && (i === n - 1 || ((i === iHi || i === iLo) && n - 1 - i > 3));      // a peak right beside the latest point would print over it
     const xe = o.labels ? Math.max(every, Math.ceil(n / Math.floor((W - 50) / 80))) : 0;
     const idx = o.labels ? pts.map((_, i) => i).filter((i) => (n - 1 - i) % xe === 0) : n > 2 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, n - 1];
     const anchor = (i) => (i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle');
@@ -454,14 +455,15 @@
       return `<div class="past-d num">${md(dt)} <span class="muted">${WD[dt.getDay()]}</span></div>${x.rows}`; }).join('')}</div>` : '';
     const pen = (href, label) => `<a class="td-pen" href="${href}" title="${label}" aria-label="${label}">${PEN_BTN}</a>`;
     const stat = (l, v, sub) => `<div class="td-i"><span class="l">${l}</span><span class="v num">${v}</span>${sub ? `<span class="s num">${sub}</span>` : ''}</div>`;
-    const goal = (l, got, g, unit) => stat(l, `${n0(g)}<small>${unit}</small>`, got == null ? '' : `기록 ${n0(got)}${unit}`);
+    const goal = (l, got, g, unit) => (got == null ? stat(l, `${n0(g)}<small>${unit}</small>`, '목표')
+      : `<div class="td-i got"><span class="l">${l}</span><span class="v num">${n0(got)}<small>${unit}</small></span><i class="td-bar${got > g * 1.08 ? ' over' : ''}" aria-hidden="true"><s style="width:${Math.min(100, got / g * 100).toFixed(1)}%"></s></i><span class="s num">목표 ${n0(g)}${unit}</span></div>`);
     const slept = mins(rec.sleep);
     const grp = (k, body, w) => `<div class="td-row"><div class="td-k">${k}${w || ''}</div><div class="td-v">${body}</div></div>`;
-    return `<div class="td-head">${day ? `<span class="td-wk">${esc(day.week)}</span>` : ''}<h3 class="date">${NOW.getMonth() + 1}월 ${NOW.getDate()}일 <em>${KO[NOW.getDay()]}요일</em></h3></div>
+    return `<div class="td-head">${day ? `<span class="td-wk num">${esc(day.week)} · ${md(monday(NOW))}–${md(addDays(monday(NOW), 6))}</span>` : ''}<h3 class="date">${NOW.getMonth() + 1}월 ${NOW.getDate()}일 <em>${KO[NOW.getDay()]}요일</em></h3></div>
       <div class="td">
         ${grp('Training', items + (past ? `<div class="today td-past">${past}</div>` : ''), pen('log.html#new', '운동 기록'))}
         ${day ? grp('Nutrition', `<div class="td-stats n4">${goal('Calories', rec.kcal, day.kcal, 'kcal')}${goal('Carbs', rec.carb, day.carb, 'g')}${goal('Protein', rec.prot, day.prot, 'g')}${goal('Fat', rec.fat, day.fat, 'g')}</div>`, pen('records.html#new', '식단 · 체중 기록')) : ''}
-        ${grp('Sleep', `<div class="td-stats n2">${stat('Bedtime', plan.targets.bed, `기상 ${plan.targets.wake} · ${plan.targets.sleep} 수면`)}${stat('Last night', slept == null ? '–' : hmHtml(slept), rec.bed ? `${rec.bed} → ${rec.wake || ''}` : '기록 없음')}</div>`)}
+        ${grp('Sleep', `<div class="td-stats n2">${stat('Last night', slept == null ? '–' : hmHtml(slept), rec.bed ? `${rec.bed} → ${rec.wake || ''}` : '기록 없음')}${stat('Bedtime', plan.targets.bed, `목표 · 기상 ${plan.targets.wake} · ${plan.targets.sleep} 수면`)}</div>`)}
       </div>`;
   }
   // This week, one card per day, one check per session. A day is tinted only when every planned session is logged;
@@ -523,7 +525,7 @@
       const fold = TODAY > to ? `<button type="button" class="ss-tg" aria-expanded="false"><span class="tg-n"><span class="ch">Chapter ${se.no}</span>${se.name}<span class="st">완료</span></span><span class="tg-s num">${span} · ${se.phases.map((x) => x.n).join(' · ')}</span><i class="tg-c" aria-hidden="true"></i></button>` : '';
       return `<div class="ss ${TODAY > to ? 'done' : TODAY >= se.from ? 'cur' : ''}" style="flex:${len}">${fold}
         <div class="ss-k"><span class="num">${se.no}</span>${se.name}</div><div class="ss-d num">${dotD(se.from)} – ${dotD(to)}<span class="ss-st">${TODAY > to ? '완료' : TODAY >= se.from ? '진행 중' : '예정'}${se.race && TODAY <= to ? `<b class="ss-dd">${ddayText(dday(plan))}</b>` : ''}</span></div><p class="ss-a">${se.aim}</p>
-        <div class="ss-ph">${now}<div class="ss-mo">${mo}</div>${ph}</div></div>`; }).join('');
+        <div class="ss-ph">${now}<div class="ss-mo">${mo}</div>${ph}</div>${se.race && TODAY <= to && plan.goals ? `<ul class="ss-g">${plan.goals.map((g) => `<li><span class="l">${esc(g.label)}</span><b class="v num">${esc(g.value)}</b><span class="s">${esc(g.sub)}</span></li>`).join('')}</ul>` : ''}</div>`; }).join('');
     return `<div class="seasons"><div class="ss-top"><span class="ss-eye">Chapters</span></div>
       <div class="ss-row">${blocks}</div></div>`;
   }
@@ -538,11 +540,11 @@
       $('#today').innerHTML = todayCard(plan, log, daily);
       const s = weekRun(mon, plan, log); const wkRows = daily.filter((r) => r.date >= m0 && r.date <= TODAY);
       const wk = wkRows.map((r) => mins(r.sleep)).filter((v) => v != null), kc = wkRows.map((r) => r.kcal).filter((v) => v != null);
-      const runM = runSum(log, MONTH0, TODAY);
+      const hyPlan = [0, 1, 2, 3, 4, 5, 6].reduce((a, i) => a + (((plan.days[iso(addDays(mon, i))] || {}).items || []).filter((it) => it.k === 'hyrox').length), 0);
       $('#weekSide').textContent = `${s.meta ? s.meta.label : ''} · ${md(mon)}–${md(addDays(mon, 6))}`;
       $('#week').innerHTML = `${weekStrip(mon, plan, log)}<div class="stats" style="margin:16px 0 0">
-        <div class="stat"><div class="l">Hyrox Training · ${mo}월 합계</div><div class="v num">${hyroxCount(log, MONTH0, TODAY)}<small>회</small></div><div class="s num">이번 주 ${hyroxCount(log, m0, TODAY)}회</div></div>
-        <div class="stat"><div class="l">Running · ${mo}월 합계</div><div class="v num">${runM.km.toFixed(1)}<small>km · ${runM.n}회</small></div><div class="s num">이번 주 ${s.km.toFixed(1)}km${s.meta ? ` · 기본 계획 ${s.meta.run_km}km` : ''}</div></div>
+        <div class="stat"><div class="l">Hyrox Training · 이번 주</div><div class="v num">${hyroxCount(log, m0, TODAY)}<small>회</small></div><div class="s num">계획 ${hyPlan}회</div></div>
+        <div class="stat"><div class="l">Running · 이번 주</div><div class="v num">${s.km.toFixed(1)}<small>km</small></div><div class="s num">${s.meta ? `기본 계획 ${s.meta.run_km}km` : '계획 없음'}</div></div>
         <div class="stat"><div class="l">Sleep · 이번 주 평균</div><div class="v num">${wk.length ? hmHtml(avgOf(wk)) : '–'}</div><div class="s num">목표 ${plan.targets.sleep} · ${wk.length ? `${wk.length}일 기록` : '아직 기록 없음'}</div></div>
         <div class="stat"><div class="l">Intake · 이번 주 평균</div><div class="v num">${kc.length ? `${Math.round(avgOf(kc)).toLocaleString('en-US')}<small>kcal</small>` : '–'}</div><div class="s num">${kc.length ? `${kc.length}일 기록` : '아직 기록 없음'}</div></div></div>`;
     };
@@ -558,7 +560,7 @@
       catch (err) { alert(err.message); b.disabled = false; } };
     // ---- Training / Nutrition / Recovery charts ----
     // The four weekly charts share one x-axis: the same weeks, in the same positions, with the same labels.
-    const C = { weight: '#2b59c3', sleep: '#6b4fc8', kcal: '#d9731a', run: '#4487eb' };
+    const C = { weight: '#2b59c3', sleep: '#2b59c3', kcal: '#2b59c3', run: '#4487eb' };
     const firstDay = daily.length ? daily[0].date : TODAY; const firstMon = monday(parse(firstDay));
     const allWeeks = Math.round((mon - firstMon) / (7 * 864e5)) + 1;
     const draw = (nw) => {
@@ -572,7 +574,8 @@
         const d = pts[pts.length - 1].y - pts[0].y; const cls = !want || Math.abs(d) < 1e-9 ? '' : d * want > 0 ? ' g' : ' w';
         el.innerHTML = `${fmtBig(pts[pts.length - 1].y)}${pts.length > 1 ? `<span class="hd-d${cls} num"><b>${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmtDelta(Math.abs(d))}${unit}</b><em>지난 ${pts.length}주</em></span>` : ''}`; };
       const kcal = (v) => Math.round(v).toLocaleString('en-US'); const w = ser('w'), sl = ser('s'), kc = ser('k');
-      const opt = { labels: true, area: true, h: 200, xfmt: weekLabel, domain: { start, n } };
+      const wkKo = (m) => { const thu = addDays(m, 3); return `${thu.getMonth() + 1}월 ${Math.floor((thu.getDate() - 1) / 7) + 1}주`; };
+      const opt = { labels: true, area: true, h: 200, xfmt: wkKo, domain: { start, n } };
       head('#nowW', w, (v) => `${v.toFixed(1)}<small>kg</small>`, (v) => v.toFixed(1), 'kg', -1);
       head('#nowS', sl, (v) => hmHtml(v * 60), (v) => `${Math.round(v * 60)}`, '분', 1);
       head('#nowK', kc, (v) => `${kcal(v)}<small>kcal</small>`, kcal, 'kcal', 0);
@@ -649,7 +652,7 @@
     // races, newest first; the fastest result of each event gets a PB mark
     const secsOf = (t) => t.split(':').reduce((acc, v) => acc * 60 + Number(v), 0); const best = {};
     plan.races.forEach((r) => { const v = secsOf(r.result); if (best[r.event] == null || v < best[r.event]) best[r.event] = v; });
-    $('#races').innerHTML = `<div class="scroll-x"><table class="t races"><thead><tr><th>Date</th><th>Race</th><th class="dev">Event</th><th>Result</th></tr></thead><tbody>${plan.races.map((r) => `<tr><td class="num dt">${esc(r.date)}</td><td class="rn"><b>${esc(r.name)}</b><div class="mev">${esc(r.event || '')}</div></td><td class="dev">${esc(r.event || '')}</td><td class="num res">${secsOf(r.result) === best[r.event] ? `<b class="pb-hl" title="개인 최고 기록 (PB)">${esc(r.result)}<span class="sr">PB</span></b>` : `<b>${esc(r.result)}</b>`}</td></tr>`).join('')}</tbody></table></div>`;
+    $('#races').innerHTML = `<div class="scroll-x"><table class="t races"><thead><tr><th>Date</th><th>Race</th><th class="dev">Event</th><th>Result</th></tr></thead><tbody>${plan.races.map((r) => `<tr><td class="num dt">${esc(r.date)}</td><td class="rn"><b>${esc(r.name)}</b><div class="mev">${esc(r.event || '')}</div></td><td class="dev">${esc(r.event || '')}</td><td class="num res">${secsOf(r.result) === best[r.event] ? `<b title="개인 최고 기록 (PB)">${esc(r.result)}<span class="pb-m">PB</span></b>` : `<b>${esc(r.result)}</b>`}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
   async function planPage() {
@@ -850,7 +853,7 @@
         else if (n) { if (e.brief) { shown += `<div class="pre sum q">${esc(e.brief)}</div>`; vis.push(e.brief); } hidden += block('Notes', n); parts.push('메모'); }
         if (hidden) hidden = `<div class="cols">${hidden}</div>`; label = parts.join(' · '); }
       const openIt = ws.length > 0 && hidden && !hit(vis.filter(Boolean).join('\n').toLowerCase(), ws);
-      return `<div class="item k-${k}"><div class="top"><span class="ttl">${esc(e.session)}</span>${e.format ? `<span class="fmt">${esc(e.format)}</span>` : ''}${ahead(e) ? ' <span class="chip a">예정</span>' : ''}${tools(e.id)}</div>
+      return `<div class="item k-${k}"><div class="top"><span class="ttl">${esc(k === 'hyrox' ? hyLabel(e) : e.session)}</span>${e.format && e.format !== e.session ? `<span class="fmt">${esc(e.format)}</span>` : ''}${ahead(e) ? ' <span class="chip a">예정</span>' : ''}${tools(e.id)}</div>
         ${meta.length ? `<p class="meta num${k === 'run' ? ' fact' : ''}">${meta.join(' · ')}</p>` : ''}${shown}${hidden ? `<details class="ed"${openIt ? ' open' : ''}><summary>${label}</summary>${hidden}</details>` : ''}</div>`; };
     // a day is one row: the date once on the left, each session of that day stacked on the right
     const days = (rows, ws) => { const out = []; rows.forEach((e) => { const d = out[out.length - 1]; if (d && d.date === e.date) d.rows.push(e); else out.push({ date: e.date, rows: [e] }); });
