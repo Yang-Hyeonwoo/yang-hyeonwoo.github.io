@@ -1974,3 +1974,8 @@ table.races td.res b.pb-hl { padding: 1px 4px; background: linear-gradient(trans
 .plan-week .pw-c { position: absolute; right: 6px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 0.2s ease; }
 .plan-week.past.open .pw-c { margin-top: -4.5px; transform: rotate(-135deg); }
 .plan-week.past > .hd:hover .pw-c { border-color: var(--ink); }
+
+/* ======== 1130zh: Daily Records on a phone: sleep, weight and kcal at the workout text's size and weight ======== */
+@media (max-width: 640px) {
+  table.days td.sl .cellbar, table.days td.kc .cellbar, table.days td.bw { font-size: 0.64rem; font-weight: 500; letter-spacing: 0; }
+}
