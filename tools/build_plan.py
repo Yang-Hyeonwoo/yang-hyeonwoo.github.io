@@ -23,7 +23,8 @@ HOLIDAYS = {D(2026, 12, 11): "Hyrox Training 없음", D(2026, 12, 25): "성탄�
 MAINTENANCE = (D(2026, 12, 24), D(2027, 1, 1))   # year-end week: no deficit
 
 # monday: (gym round-trip run weekdays, bonus gym round-trip run weekdays, Wednesday run, Wednesday detail, recovery week?)
-# Wednesday runs are written the way the user plans them: pace + distance, run straight through ("4:35 5km 지속주").
+# Wednesday runs are written the way the user plans them: distance, run straight through ("5km 지속주"). No paces until the
+# 12/2 5 km test sets them (the user's rule, 2026-11-30); add them back from that result.
 # Breaks only where the pace is faster than can be held for the whole distance (1 km / 300 m reps); those carry the
 # user's interval notation and the distance of the fast part. Every detail ends with the day's total distance.
 STRIDES = "200m 빠르게 4번"
@@ -31,13 +32,13 @@ STRIDE_HOW = "200m는 44–46초 · 전력 아님 · 사이는 걸어서 회복"
 WEEKS = {
     D(2026, 11, 23): ([3], [], "조깅 8km + " + STRIDES, "심박 150 이하 · " + STRIDE_HOW + " · 총 10km", False),
     D(2026, 11, 30): ([3], [], "5km 기록 측정", "트랙 12.5바퀴 · 앞뒤 조깅 2km씩 · 총 9km · 이 기록으로 모든 페이스를 다시 맞춰요 · 발바닥이나 종아리가 아프면 측정은 다음 주로", False),
-    D(2026, 12, 7): ([0, 3], [], "4:35 5km 지속주", "앞뒤 조깅 2km씩 · 총 9km · 페이스는 5km 기록으로 확정", False),
-    D(2026, 12, 14): ([0, 3], [1], "4:35 6km 지속주 + " + STRIDES, "앞 조깅 2km · 뒤 조깅 1km · 총 11km", False),
+    D(2026, 12, 7): ([0, 3], [], "5km 지속주", "앞뒤 조깅 2km씩 · 총 9km", False),
+    D(2026, 12, 14): ([0, 3], [1], "6km 지속주 + " + STRIDES, "앞 조깅 2km · 뒤 조깅 1km · 총 11km", False),
     D(2026, 12, 21): ([0], [], "조깅 5km + " + STRIDES, "회복 주 · 가볍게 · 총 7km", True),
-    D(2026, 12, 28): ([0, 3], [1], "4:40 7km 지속주", "앞뒤 조깅 1km씩 · 총 9km · 끝까지 같은 페이스", False),
-    D(2027, 1, 4): ([0, 3], [1], '300/100(72–75"/40") × 10 · 4:00–4:10/6:40', "빠르게 총 3km · 회복은 100m 조깅 · 앞뒤 조깅 2km씩 · 총 8km", False),
-    D(2027, 1, 11): ([0, 3], [1], "4:30 6km 지속주", "앞뒤 조깅 1.5km씩 · 총 9km", False),
-    D(2027, 1, 18): ([0, 3], [1], "1000/400(4'10\"/2'30\") × 5 · 4:10/6:15", "빠르게 총 5km · 회복은 400m 조깅 · 앞뒤 조깅 1.5km씩 · 총 10km", False),
+    D(2026, 12, 28): ([0, 3], [1], "7km 지속주", "앞뒤 조깅 1km씩 · 총 9km · 끝까지 같은 페이스", False),
+    D(2027, 1, 4): ([0, 3], [1], '300/100 × 10', "빠르게 총 3km · 회복은 100m 조깅 · 앞뒤 조깅 2km씩 · 총 8km", False),
+    D(2027, 1, 11): ([0, 3], [1], "6km 지속주", "앞뒤 조깅 1.5km씩 · 총 9km", False),
+    D(2027, 1, 18): ([0, 3], [1], "1000/400 × 5", "빠르게 총 5km · 회복은 400m 조깅 · 앞뒤 조깅 1.5km씩 · 총 10km", False),
     D(2027, 1, 25): ([0, 3], [], "5km 기록 측정 (재측정)", "회복 주 · 앞뒤 조깅 2km씩 · 총 9km · 10km 목표 시기를 여기서 판단", True),
 }
 # Weekend easy run (Saturday, or Sunday instead), added 2026-11-27 to make up for the shorter gym run; none in recovery weeks.
@@ -55,12 +56,12 @@ PACES = [
 CONCEPT = {
     D(2026, 11, 23): "고강도 Hyrox Training 적응 · 러닝 마일리지 다시 쌓기 시작 · 체육관 왕복 러닝 첫 시도",
     D(2026, 11, 30): "월·화 러닝 쉬고 발바닥·종아리 회복 · 수요일 5km 기록 측정에 집중 · 주말 조깅 6km 시작",
-    D(2026, 12, 7): "역치 지속주 시작 (4:35 5km) · 프로 무게에 익숙해지기 · 주말 조깅 8km로 늘리기",
+    D(2026, 12, 7): "역치 지속주 시작 (5km) · 프로 무게에 익숙해지기 · 주말 조깅 8km로 늘리기",
     D(2026, 12, 14): "지속주 6km로 늘리기 · 화요일 왕복 러닝 보너스 시작 · 주 35km 넘기기",
     D(2026, 12, 21): "회복 주 · 러닝 거리 절반으로 줄이기 · 연말 컨디션 지키기",
     D(2026, 12, 28): "템포 지속주 7km로 오래 버티는 힘 기르기 · 주말 조깅 10km로 늘리기 · 연휴에도 수요일 훈련 지키기",
     D(2027, 1, 4): "300m 인터벌로 스피드 자극 · 주 35km 안팎 거리 유지 · 주말 조깅 10km",
-    D(2027, 1, 11): "4:30 지속주 6km · 하프 페이스 감각 익히기 · 주말 조깅 12km로 늘리기",
+    D(2027, 1, 11): "지속주 6km · 하프 페이스 감각 익히기 · 주말 조깅 12km로 늘리기",
     D(2027, 1, 18): "1km 인터벌로 10K 페이스 감각 만들기 · 주 38km 넘기기 · 주말 조깅 12km 유지",
     D(2027, 1, 25): "회복 주 · 5km 재측정으로 두 달 점검 · 10K 대회 시기 정하기",
 }

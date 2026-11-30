@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130zf';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zg';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -259,11 +259,15 @@
       tip: (b) => `${b.tipx} · <b>${b.y.toFixed(1)}</b>km${b.plan ? ` (기본 계획 ${b.plan}km)` : ''}${b.cur ? ' · 진행 중' : ''}` });
     if (!noteEl) return;
     const nxt = plan.weeks.find((w) => w.start === iso(addDays(mon, 7))); const left = cur.plan ? Math.max(0, cur.plan - cur.y) : 0;
-    const rec = plan.weeks.filter((w) => w.recovery && w.start > iso(mon)).map((w) => `${md(parse(w.start))} 주 ${Math.round(w.run_km)}km`).join(', ');
+    // coach notes: what this week is for, what changes next week, the one rule for easy runs, and where the running is headed
+    const wk = plan.weeks.find((w) => w.start === iso(mon)); const up = nxt && cur.plan ? nxt.run_km - cur.plan : 0;
+    const tenK = (plan.goals || []).find((g) => g.label === '10km'); const retest = plan.weeks.filter((w) => w.recovery).pop();
     noteEl.innerHTML = coach(`이번 주 ${cur.y.toFixed(1)} / ${cur.plan || '–'}km${cur.plan ? (left > 0.05 ? ` · ${left.toFixed(1)}km 남음` : ' · 계획 달성') : ''}${nxt ? ` · 다음 주 ${nxt.run_km}km` : ''}`, [
-      nxt && cur.plan && nxt.run_km > cur.plan * 1.3 ? '이번 주는 대회 직후라 줄인 주 · 다음 주부터 기본 계획 거리' : '',
-      `그 뒤로 한 주 +2–3km · 3주 올리고 1주 줄이기${rec ? ` · 회복 주 ${rec.replace(/ 주 /g, ' ')}` : ''}`,
-      '왕복 러닝은 놓쳐도 보충 없이 · 수요일 포인트 훈련은 꼭']);
+      wk && wk.concept ? `이번 주 · ${wk.concept}` : '',
+      nxt && nxt.recovery ? `다음 주는 회복 주 ${nxt.run_km}km · 거리와 강도 모두 낮추고 몸 회복`
+        : up > 5 ? `다음 주 +${up.toFixed(1)}km · 발바닥·종아리가 아프면 왕복 러닝 1회 빼고 천천히 늘리기` : '',
+      '왕복 러닝·주말 조깅은 심박 150 이하로 편하게 · 빠르게 달리는 건 수요일 하루만',
+      retest && tenK && TODAY <= iso(addDays(parse(retest.start), 6)) ? `1월까지 주 35–40km 바닥 만들기 · ${md(addDays(parse(retest.start), 2))} 5km 재측정 · 19:30 안쪽이면 3월 말 10K ${tenK.value} 도전` : '']);
   }
   // Small monthly charts print their values on the marks (o.labels), like the old spreadsheet; every chart also has a hover tooltip.
   const vl = (x, y, t, anchor = 'middle') => `<text class="vl" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">${t}</text>`;
@@ -460,7 +464,7 @@
       </div>`;
   }
   // This week, one card per day, one check per session. A day is tinted only when every planned session is logged;
-  // "1/2" marks a day half done and "미기록" a past day with nothing logged. Bonus items and core work don't count.
+  // no "1/2" or "미기록" badge (the user's call, 2026-11-30): the checks say it. Bonus items and core work don't count.
   function weekStrip(mon, plan, log) {
     return `<div class="week">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const dt = addDays(mon, i), d = iso(dt), day = plan.days[d];
       const idle = (it) => it.k === 'free' || it.k === 'rest';
@@ -473,9 +477,8 @@
         .concat(did.filter((e) => !planned.has(kindOf(e))).map((e) => ({ ok: true, k: kindOf(e), t: `${esc(kindOf(e) === 'run' && e.km ? `러닝 ${e.km}km` : e.session)}` })));   // logged, though not in the plan
       const its = lines.map((l) => `<div class="it${l.quiet ? ' optional' : ''}${l.ok ? ' did' : !l.quiet && d < TODAY ? ' missed' : ''}"><i class="dot${l.k ? ` k-${l.k}` : ' none'}${l.ok ? ' on' : ''}" aria-hidden="true"></i><span>${l.t}</span></div>`).join('');
       const state = need.length ? (got === need.length ? 'done' : got ? 'part' : d < TODAY ? 'miss' : '') : did.length ? 'done' : 'off';
-      const st = state === 'part' ? `<i class="st part num" role="img" aria-label="계획 ${need.length}개 중 ${got}개 기록">${got}/${need.length}</i>` : state === 'miss' ? '<i class="st">미기록</i>' : '';
-      return `<div class="day${d === TODAY ? ' today' : ''}${d < TODAY ? ' past' : ''}${state ? ` ${state}` : ''}"><div class="dn"><span class="w">${WD[dt.getDay()]}</span><b class="num">${dt.getDate()}</b></div><div class="its">${its}</div>${st ? `<div class="sts">${st}</div>` : ''}</div>`; }).join('')}</div>
-      <p class="note wk-key"><span><i class="dot k-run on"></i>기록한 운동</span><span><i class="dot k-run"></i>남은 운동</span><span><b class="num">1/2</b> 일부만 기록</span><span><b>미기록</b> 지난 날 기록 없음</span></p>`;
+      return `<div class="day${d === TODAY ? ' today' : ''}${d < TODAY ? ' past' : ''}${state ? ` ${state}` : ''}"><div class="dn"><span class="w">${WD[dt.getDay()]}</span><b class="num">${dt.getDate()}</b></div><div class="its">${its}</div></div>`; }).join('')}</div>
+      <p class="note wk-key"><span><i class="dot k-run on"></i>기록한 운동</span><span><i class="dot k-run"></i>남은 운동</span></p>`;
   }
 
   // The race countdown with this week's aim (top of Hyrox Plan).
@@ -932,7 +935,7 @@
         const inM = rows.filter((e) => e.date.slice(0, 7) === curYM);
         out = cal(curYM, rows) + `<div class="plate chart-card run-wk"><h3>Weekly Mileage <span class="muted" style="font-weight:500">· Last 12 weeks</span></h3><div class="now num" id="nowR"></div><div class="chart" id="chR"></div>
           <p class="note coach" id="noteR"></p></div>` + (inM.length ? `<section class="mo-log" id="moLog"><h3 class="mo-log-h">${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+curYM.slice(5) - 1]} Training Log</h3><div class="mo-b">${days(inM, ws)}</div></section>`
-          : `<p class="note" style="margin-top:16px">${curYM > TODAY.slice(0, 7) ? `${+curYM.slice(5)}월은 아직 기록 전이에요. 달력의 테두리 칸이 계획이에요.` : `${+curYM.slice(5)}월에는 적힌 운동 기록이 없어요.`}</p>`);
+          : curYM > TODAY.slice(0, 7) ? '' : `<p class="note" style="margin-top:16px">${+curYM.slice(5)}월에는 적힌 운동 기록이 없어요.</p>`);
       }
       list.innerHTML = out;
       if (!ws.length) planP.then((pl) => { const n = $('#nowR'), c = $('#chR'); if (pl && n && c) runWeeks(n, c, pl, log.filter((e) => !ahead(e)), $('#noteR')); });
