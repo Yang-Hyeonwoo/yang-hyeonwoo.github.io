@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130u';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130v';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -487,16 +487,16 @@
   }
   // The year in seasons (top of Home): each season with its aim and its phases on one line, today marked. Kept sparse on
   // purpose: it is the first thing on the site. Weight phases are read from the record (weight rose to a July peak, then fell);
-  // the Hyrox phases follow the roadmap.
+  // the Hyrox phases follow the roadmap, cut at month ends so they sit on the month ticks.
   const SEASONS = [
     { no: '01', name: 'Weight Training', aim: '기본기를 다시 다지고, 중량과 근육량을 쌓은 뒤 체지방을 덜어낸 11개월', from: '2026-01-01', to: '2026-11-21', phases: [
       { n: '재적응', m: '1–2월', to: '2026-02-28', t: 'PT로 웨이트 다시 다지기' },
       { n: '벌크업', m: '3–7월', to: '2026-07-31', t: '섭취와 체중을 늘리며 중량 올리기' },
       { n: '커팅', m: '8–11월', to: '2026-11-21', t: '중량은 지키고 체지방 줄이기' }] },
     { no: '02', name: 'Hyrox Pro Single', race: true, aim: '근력은 유지하며 근지구력·전환과 러닝을 끌어올려, <span class="nb">2027 HYROX Incheon Pro Single에 도전</span>', from: '2026-11-22', to: null, phases: [
-      { n: 'Hyrox 적응', m: '11–12월', to: '2027-01-03', t: 'Hyrox Training 적응 · 러닝 페이스 찾기' },
+      { n: 'Hyrox 적응', m: '11–12월', to: '2026-12-31', t: 'Hyrox Training 적응 · 러닝 페이스 찾기' },
       { n: '러닝 강화', m: '1–2월', to: '2027-02-28', t: '러닝 거리와 스피드 · 프로 무게' },
-      { n: '10K 대회', m: '3월', to: '2027-04-04', t: '10K 대회 · 목표 페이스 훈련' },
+      { n: '10K 대회', m: '3월', to: '2027-03-31', t: '10K 대회 · 목표 페이스 훈련' },
       { n: '레이스 준비', m: '4–5월', to: null, t: '레이스 리허설 · 조절 후 출전' }] },
   ];
   function seasonBanner(plan) {
