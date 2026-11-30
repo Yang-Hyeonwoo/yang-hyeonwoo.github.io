@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130zd';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130ze';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -988,7 +988,7 @@
   async function recordsPage() {
     let daily = await load('daily'); const [plan, log] = await Promise.all([load('plan'), load('log').then(done)]); let body = await load('inbody');
     const form = $('#dayForm'), msg = $('#dayMsg'); const f = form.elements;
-    const NUM = ['weight', 'kcal', 'carb', 'prot', 'fat'], TXT = ['bed', 'wake', 'note'], MEALS = ['breakfast', 'lunch', 'snack', 'dinner', 'late'];
+    const NUM = ['weight', 'kcal', 'carb', 'prot', 'fat'], TXT = ['bed', 'wake', 'note'], MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
     const OLD = { kcal: 2000, carb: 226, prot: 150, fat: 55 };          // the tracker's goals before this plan started
     const goalOf = (d) => plan.days[d] || OLD; const sleepGoal = mins(plan.targets.sleep);
     let ix = dayIndex(daily, log);
@@ -1001,7 +1001,8 @@
       for (let dt = parse(to); iso(dt) >= from; dt = addDays(dt, -1)) { const ds = iso(dt); count++;
         if (ds.slice(0, 7) !== month) { month = ds.slice(0, 7); out += `<tr class="month-row"><td colspan="15">${month.slice(0, 4)}년 ${+month.slice(5)}월</td></tr>`; }
         const x = ix[ds] || { rec: null, hyrox: '', hyroxL: '', run: '', runL: '', cycle: '', weights: '', etc: '' }; const r = x.rec || {}; const g = goalOf(ds); const wd = dt.getDay(); const sl = mins(r.sleep);
-        const mealsT = r.meals ? Object.entries(r.meals).filter(([, v]) => v).map(([k, v]) => `${{ breakfast: '아침', lunch: '점심', snack: '간식', dinner: '저녁', late: '야식' }[k]} ${v}`).join(' · ') : '';
+        const ml = r.meals || {}; const snk = [ml.snack, ml.late].filter(Boolean).join(' · ');
+        const mealsT = [['아침', ml.breakfast], ['점심', ml.lunch], ['저녁', ml.dinner], ['간식', snk]].filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ');
         const noteT = [mealsT, r.note].filter(Boolean).join(' · '); const wt = [x.weights, x.etc].filter(Boolean).join(' · ');
         const kc = r.kcal == null ? '' : bar(n0(r.kcal), r.kcal / (g.kcal + 200) * 100, `g${r.kcal > g.kcal + 200 ? ' over2' : r.kcal > g.kcal ? ' over1' : ''}`);
         const mac = (k) => (r[k] == null ? '' : bar(n0(r[k]), r[k] / g[k] * 100, 'g'));
@@ -1035,7 +1036,7 @@
     // The form remembers what it showed when it was filled. Saving writes only the fields changed since then, so a form left open
     // (or opened from an older copy) never blanks what another device saved in the meantime.
     const ALLF = NUM.concat(TXT, MEALS); const snap = () => { const o = {}; ALLF.forEach((k) => { o[k] = f[k].value.trim(); }); return o; }; let base = {};
-    const fill = (d) => { const r = daily.find((x) => x.date === d) || {}; NUM.concat(TXT).forEach((k) => { f[k].value = r[k] ?? ''; }); MEALS.forEach((k) => { f[k].value = (r.meals && r.meals[k]) || ''; }); base = snap();
+    const fill = (d) => { const r = daily.find((x) => x.date === d) || {}; NUM.concat(TXT).forEach((k) => { f[k].value = r[k] ?? ''; }); MEALS.forEach((k) => { f[k].value = (r.meals && r.meals[k]) || ''; }); if (r.meals && r.meals.late) f.snack.value = [f.snack.value, r.meals.late].filter(Boolean).join(' · '); base = snap();
       const t = plan.days[d]; $('#dayTarget').textContent = t ? `이날 목표: ${n0(t.kcal)}kcal · 탄 ${t.carb}g · 단 ${t.prot}g · 지 ${t.fat}g` : ''; };
     const open = (d) => { f.date.value = d; fill(d); msg.textContent = ''; $('#dayFormWrap').hidden = false; $('#dayFormWrap').scrollIntoView({ block: 'center' }); };
     // Discipline: how many days were actually written down, and what they average
@@ -1117,7 +1118,7 @@
           changed.forEach((k) => { const v = now[k];
             if (NUM.includes(k)) { const n = numOrNull(v); if (n == null) delete r[k]; else r[k] = n; }
             else if (TXT.includes(k)) { if (v) r[k] = v; else delete r[k]; }
-            else { r.meals = r.meals || {}; if (v) r.meals[k] = v; else delete r.meals[k]; } });
+            else { r.meals = r.meals || {}; if (v) r.meals[k] = v; else delete r.meals[k]; if (k === 'snack') delete r.meals.late; } });
           if (r.meals && !Object.keys(r.meals).length) delete r.meals;
           if (worked && (changed.includes('bed') || changed.includes('wake'))) { const m = span(r); if (m == null) delete r.sleep; else r.sleep = hm(m); }
           arr.sort((a, b2) => (a.date < b2.date ? -1 : 1)); return arr; }, `daily: ${d}`);
