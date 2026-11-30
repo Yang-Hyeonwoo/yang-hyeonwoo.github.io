@@ -1913,3 +1913,6 @@ table.races td.res b.pb-hl { padding: 1px 4px; background: linear-gradient(trans
 .seasons .ph span { margin-top: 2px; text-align: center; font-size: 0.62rem; color: rgba(255, 255, 255, 0.45); }
 .seasons .ss.done .ph span { color: rgba(255, 255, 255, 0.5); }
 @media (max-width: 640px) { .seasons .ss-a { font-size: 0.74rem; } .seasons .ph span { font-size: 0.58rem; } }
+
+/* ======== 1130u: race day lives in the Hyrox chapter (D-day beside its status) ======== */
+.seasons .ss-dd { margin-left: 8px; font-weight: 700; color: #fff; }

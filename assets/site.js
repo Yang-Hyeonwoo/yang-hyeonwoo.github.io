@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130t';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130u';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -493,7 +493,7 @@
       { n: '재적응', m: '1–2월', to: '2026-02-28', t: 'PT로 웨이트 다시 다지기' },
       { n: '벌크업', m: '3–7월', to: '2026-07-31', t: '섭취와 체중을 늘리며 중량 올리기' },
       { n: '커팅', m: '8–11월', to: '2026-11-21', t: '중량은 지키고 체지방 줄이기' }] },
-    { no: '02', name: 'Hyrox Pro', aim: '근력은 그대로 두고, 근지구력·전환과 러닝을 끌어올려 Pro 무대로', from: '2026-11-22', to: null, phases: [
+    { no: '02', name: 'Hyrox Pro Single', race: true, aim: '근력은 유지하며 근지구력·전환과 러닝을 끌어올려, <span class="nb">2027 HYROX Incheon Pro Single에 도전</span>', from: '2026-11-22', to: null, phases: [
       { n: 'Hyrox 적응', m: '11–12월', to: '2027-01-03', t: 'Hyrox Training 적응 · 러닝 페이스 찾기' },
       { n: '러닝 강화', m: '1–2월', to: '2027-02-28', t: '러닝 거리와 스피드 · 프로 무게' },
       { n: '10K 대회', m: '3월', to: '2027-04-04', t: '10K 대회 · 목표 페이스 훈련' },
@@ -515,10 +515,9 @@
         if ((z - a) / 864e5 >= 12) mo += `<span class="ml num" style="left:${(((a - s0) + (z - a) / 2) / 864e5 / len * 100).toFixed(2)}%">${m.getMonth() + 1}</span>`; }
       const now = TODAY >= se.from && TODAY <= to ? `<span class="ss-now" style="left:${((days(se.from, TODAY) - 0.5) / len * 100).toFixed(2)}%">오늘</span>` : '';
       return `<div class="ss ${TODAY > to ? 'done' : TODAY >= se.from ? 'cur' : ''}" style="flex:${len}">
-        <div class="ss-k"><span class="num">${se.no}</span>${se.name}</div><div class="ss-d num">${dotD(se.from)} – ${dotD(to)}<span class="ss-st">${TODAY > to ? '완료' : TODAY >= se.from ? '진행 중' : '예정'}</span></div><p class="ss-a">${se.aim}</p>
+        <div class="ss-k"><span class="num">${se.no}</span>${se.name}</div><div class="ss-d num">${dotD(se.from)} – ${dotD(to)}<span class="ss-st">${TODAY > to ? '완료' : TODAY >= se.from ? '진행 중' : '예정'}${se.race && TODAY <= to ? `<b class="ss-dd">${ddayText(dday(plan))}</b>` : ''}</span></div><p class="ss-a">${se.aim}</p>
         <div class="ss-ph">${now}<div class="ss-mo">${mo}</div>${ph}</div></div>`; }).join('');
-    const race = parse(plan.race.date);
-    return `<div class="seasons"><div class="ss-top"><span class="ss-eye">Chapters</span><span class="ss-race num">${esc(plan.race.name)} · ${race.getMonth() + 1}/${race.getDate()}<b>${ddayText(dday(plan))}</b></span></div>
+    return `<div class="seasons"><div class="ss-top"><span class="ss-eye">Chapters</span></div>
       <div class="ss-row">${blocks}</div></div>`;
   }
 
