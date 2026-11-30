@@ -1225,7 +1225,7 @@
  },
  {
   "date": "2026-10-25",
-  "session": "Run",
+  "session": "Jogging",
   "km": 1.82,
   "pace": "6:00",
   "minutes": 10.9,
@@ -1241,7 +1241,7 @@
  },
  {
   "date": "2026-10-27",
-  "session": "Run",
+  "session": "Long run",
   "km": 10,
   "pace": "5:08",
   "minutes": 51.4,
@@ -1263,7 +1263,7 @@
  },
  {
   "date": "2026-10-31",
-  "session": "Run",
+  "session": "Jogging",
   "km": 4.53,
   "pace": "6:00",
   "minutes": 27.2,
@@ -1466,7 +1466,7 @@
  {
   "id": "g25220804074",
   "date": "2026-11-28",
-  "session": "Run",
+  "session": "Long run",
   "km": 15.2,
   "minutes": 93.9,
   "pace": "6:11",
@@ -1479,7 +1479,7 @@
  {
   "id": "g25230619325",
   "date": "2026-11-29",
-  "session": "Run",
+  "session": "Jogging",
   "km": 6.63,
   "minutes": 39.9,
   "pace": "6:01",

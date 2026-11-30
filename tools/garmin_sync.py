@@ -118,10 +118,14 @@ def session_for(day):
     return ''
 
 
-def session_by_type(a):
-    """A run nobody planned is named after the watch's mode."""
+LONG_KM = 10                                     # an unplanned road run this long or longer is a long run
+
+
+def session_by_type(a, km):
+    """A run nobody planned: track and trail by the watch's mode, a road run by the day's distance (the user, 2026-11-30:
+    no plain "Run", only Jogging or Long run)."""
     k = type_key(a)
-    return 'Interval run' if k == 'track_running' else 'Trail run' if k == 'trail_running' else 'Run'
+    return 'Interval run' if k == 'track_running' else 'Trail run' if k == 'trail_running' else 'Long run' if (km or 0) >= LONG_KM else 'Jogging'
 
 
 def linked_ids(log):
@@ -283,7 +287,7 @@ def merge_runs(log, plan_days, acts, seen, laps_of):
                 notes.append(f'{d} run filled {mine.get("km")}km')
             else:
                 longest = max(new, key=lambda x: x.get('distance') or 0)
-                log.append({'id': 'g' + ids[0], 'date': d, 'session': written(planned) or session_by_type(longest), **f, 'garmin': ids})
+                log.append({'id': 'g' + ids[0], 'date': d, 'session': written(planned) or session_by_type(longest, f.get('km')), **f, 'garmin': ids})
                 notes.append(f'{d} run new {f.get("km")}km')
         for i in ids:
             seen[i] = d
