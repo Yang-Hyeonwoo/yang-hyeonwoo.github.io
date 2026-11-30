@@ -72,6 +72,9 @@ FIRST_DAY = D(2026, 11, 23)                      # the first Hyrox Training: wee
 NO_CORE = {D(2026, 11, 23), D(2026, 11, 24)}     # days the hanging leg raises were not part of the session
 # Days off running with Hyrox Training kept (the user, 2026-11-30: early plantar fasciitis signs and a left calf close to
 # cramping after the mileage jump of 11/25-11/29; rest Mon-Tue and save the legs for Wednesday's 5 km test).
+# Targets set after the fact to match what the day turned out to be (the user, 2026-11-30: that weekend was for running,
+# not rest): a long run day eats like a run-commute day, an easy jog like a Hyrox day.
+KCAL_SET = {D(2026, 11, 28): (2500, 320), D(2026, 11, 29): (2300, 270)}
 RUN_REST = {D(2026, 11, 30): "발바닥 족저근막 전조 · 왼쪽 종아리 회복 · 체육관은 자전거로",
             D(2026, 12, 1): "발바닥·종아리 회복 · 수요일 5km 기록 측정 준비"}
 
@@ -113,6 +116,8 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
             items.append({"k": "free", "t": "휴식", "d": "토요일에 못 뛰었으면 오늘 주말 조깅", "opt": True})
         else:
             items.append({"k": "free", "t": "자유", "d": "뛰고 싶은 날만 조깅 · 한 달에 두 번쯤 롱런 10–12km", "opt": True})
+        if d in KCAL_SET:
+            kcal, carb = KCAL_SET[d]
         if MAINTENANCE[0] <= d <= MAINTENANCE[1]:
             kcal += 200
             carb += 50
