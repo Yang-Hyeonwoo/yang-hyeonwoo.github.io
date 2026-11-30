@@ -2117,3 +2117,8 @@ table.days.fold tr.month-row:focus-visible { outline: 2px solid var(--accent); o
 #races.plate { padding-bottom: 8px; }
 .plan-top .dday .count .r .th { font-size: 0.82rem; font-weight: 600; }
 @media (max-width: 640px) { .plan-top .dday .count .r .th { font-size: 0.72rem; line-height: 1.55; } }
+
+/* ======== 1130zp: Home cover. The chapters' dates in white, so the year of weight training reads as clearly as the Hyrox one ======== */
+.seasons .ss .ss-d { color: #fff; }
+.seasons .ss-tg .tg-s { color: rgba(255, 255, 255, 0.7); }
+.seasons .ss-tg .tg-s b { font-weight: 500; color: #fff; }

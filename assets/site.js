@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130zo';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zp';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -522,7 +522,7 @@
         if ((z - a) / 864e5 >= 12) mo += `<span class="ml num" style="left:${(((a - s0) + (z - a) / 2) / 864e5 / len * 100).toFixed(2)}%">${m.getMonth() + 1}</span>`; }
       const now = TODAY >= se.from && TODAY <= to ? `<span class="ss-now" style="left:${((days(se.from, TODAY) - 0.5) / len * 100).toFixed(2)}%">오늘</span>` : '';
       const span = `${se.from.slice(0, 4)}.${se.from.slice(5, 7)} – ${to.slice(0, 4) === se.from.slice(0, 4) ? to.slice(5, 7) : to.slice(0, 7).replace('-', '.')}`;
-      const fold = TODAY > to ? `<button type="button" class="ss-tg" aria-expanded="false"><span class="tg-n"><span class="ch">Chapter ${se.no}</span>${se.name}<span class="st">완료</span></span><span class="tg-s num">${span} · ${se.phases.map((x) => x.n).join(' · ')}</span><i class="tg-c" aria-hidden="true"></i></button>` : '';
+      const fold = TODAY > to ? `<button type="button" class="ss-tg" aria-expanded="false"><span class="tg-n"><span class="ch">Chapter ${se.no}</span>${se.name}<span class="st">완료</span></span><span class="tg-s num"><b>${span}</b> · ${se.phases.map((x) => x.n).join(' · ')}</span><i class="tg-c" aria-hidden="true"></i></button>` : '';
       return `<div class="ss ${TODAY > to ? 'done' : TODAY >= se.from ? 'cur' : ''}" style="flex:${len}">${fold}
         <div class="ss-k"><span class="num">${se.no}</span>${se.name}</div><div class="ss-d num">${dotD(se.from)} – ${dotD(to)}<span class="ss-st">${TODAY > to ? '완료' : TODAY >= se.from ? '진행 중' : '예정'}${se.race && TODAY <= to ? `<b class="ss-dd">${ddayText(dday(plan))}</b>` : ''}</span></div><p class="ss-a">${se.aim}</p>
         <div class="ss-ph">${now}<div class="ss-mo">${mo}</div>${ph}</div></div>`; }).join('');
