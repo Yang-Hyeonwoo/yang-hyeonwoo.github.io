@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130ze';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zf';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -677,8 +677,8 @@
           : `<div class="km"><span class="num"><b>${w.run_km}</b>km${w.bonus_km ? `<small> · 보너스 +${w.bonus_km}</small>` : ''}</span><i></i></div>`}</a>`; }).join('')}</div>`;
     $('#weeks').innerHTML = plan.weeks.map((w, wi) => { const mon = parse(w.start);
       const tone = (it) => (it.k === 'commute' ? 'run' : it.k);     // bullet colour: the same three kinds as the charts
-      const used = new Set();
-      const li = (it, d) => { const quiet = it.k === 'free' || it.k === 'rest'; const de = quiet ? null : doneEntry(it, d, log); const ok = !!de; if (de) used.add(de);
+      const used = new Set(); let nPlan = 0, nDone = 0;
+      const li = (it, d) => { const quiet = it.k === 'free' || it.k === 'rest'; const de = quiet ? null : doneEntry(it, d, log); const ok = !!de; if (de) used.add(de); if (!quiet) { nPlan++; if (ok) nDone++; }
         const tags = [it.key && '<span class="tag a">핵심</span>', it.first && '<span class="tag w">첫 Hyrox Training</span>', ok && '<span class="tag g">완료</span>'].filter(Boolean).join('');
         const got = de && isRun(de) ? facts(de) : [];      // a run done as planned also shows how far and how fast it really went
         return `<li class="${quiet ? 'quiet' : `k-${tone(it)}`}${ok ? ' done' : ''}"><i class="dot${quiet ? ' none' : ` k-${tone(it)}`}${ok ? ' on' : ''}" aria-hidden="true"></i><div class="pb"><div class="pt"><b>${nbs(it.t)}</b>${tags}</div>${it.d ? `<div class="pd">${nbs(it.d)}</div>` : ''}${got.length ? `<div class="pa num"><em>기록</em>${nbs(got.join(' · '))}</div>` : ''}</div></li>`; };
@@ -695,8 +695,11 @@
         return `<tr${hol ? ' class="hol"' : ''}><td class="dcol"><span class="dw">${WD[dt.getDay()]}</span><span class="dd num">${md(dt)}</span>${hol ? `<span class="dh">${esc(hol)}</span>` : ''}</td><td class="tr"><ul class="plan-items pi2">${items}</ul><div class="m-nut num">${ate ? nbs(`목표 ${kc} · 기록 ${n0(ate.kcal)}kcal`) : kc}</div></td>
           <td class="num d-only nut"><b>${n0(day.kcal)}</b>kcal${ate ? `<span class="ate">기록 <b>${n0(ate.kcal)}</b></span>` : ''}</td></tr>`; }).join('');
       const past = iso(addDays(mon, 6)) < TODAY;
+      const sun = iso(addDays(mon, 6)), inW = log.filter((e) => e.date >= w.start && e.date <= sun);
+      const rs = runSum(log, w.start, sun), cnt = (k) => inW.filter((e) => kindOf(e) === k).length;
+      const doneLine = `러닝 <b class="num">${rs.km.toFixed(1)}km</b> · <span class="num">${rs.n}회 (계획 ${w.run_km}km)</span><span class="sep"> · </span>Hyrox <b class="num">${cnt('hyrox')}회</b><span class="sep"> · </span>웨이트 <b class="num">${cnt('weights')}회</b><span class="sep"> · </span>계획 완료 <b class="num">${nDone}/${nPlan}</b>`;
       return `<section class="plate plan-week${w.start === thisMon ? ' now' : ''}${past ? ' past' : ''}" id="w-${w.start}"><div class="hd"${past ? ` role="button" tabindex="0" aria-expanded="false" aria-controls="wb-${w.start}"` : ''}><div class="hd-t"><h3>${esc(w.label)}</h3><span class="wkno num">${wi + 1}주차</span><span class="num muted">${md(mon)}–${md(addDays(mon, 6))}</span>${w.recovery ? '<span class="tag w">회복 주</span>' : ''}${w.start === thisMon ? '<span class="tag a">이번 주</span>' : ''}</div>
-        <div class="hd-r">러닝 기본 <b class="num">${w.run_km}km</b><span class="sep"> · </span>${nbs(w.run_note, ' + ')}${w.bonus_km ? `<span class="sep"> · </span><span class="nb">보너스 +${w.bonus_km}km</span>` : ''}</div>${past ? '<i class="pw-c" aria-hidden="true"></i>' : ''}</div>
+        <div class="hd-r">${past ? doneLine : `러닝 기본 <b class="num">${w.run_km}km</b><span class="sep"> · </span>${nbs(w.run_note, ' + ')}${w.bonus_km ? `<span class="sep"> · </span><span class="nb">보너스 +${w.bonus_km}km</span>` : ''}`}</div>${past ? '<i class="pw-c" aria-hidden="true"></i>' : ''}</div>
         <div class="pw-b" id="wb-${w.start}">${w.concept ? goalList(w.concept, 'concept goals') : ''}
         <div class="scroll-x"><table class="t"><thead><tr><th class="dcol">Day</th><th>Training</th><th class="d-only nut">Calories</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`; }).join('');
     const openWeek = (sec, on) => { sec.classList.toggle('open', on); const h = $('.hd', sec); if (h) h.setAttribute('aria-expanded', on); };
