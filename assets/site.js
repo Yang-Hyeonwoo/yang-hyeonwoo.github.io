@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130za';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zb';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -429,10 +429,11 @@
       else if (canWrite() && sessionFor(it, d)) act = ckBtn(key);
       return `<div class="todo${it.key ? ' key' : ''}"><span class="kind">${m ? `<b class="num">${m[1]}</b>` : ''}${KIND[it.k] || ''}</span><div class="b"><div class="t">${esc(it.t)}</div><div class="d">${esc(m ? m[2] : it.d || '')}</div></div><div class="act">${act}</div></div>`; };
     // Today's sessions: kind and time, the session, its detail; a check beside the name when done.
-    const titem = (k, t, d, act, key) => `<div class="td-i tr${key ? ' key' : ''}"><span class="l">${k}</span><span class="v"><span class="vt">${t}</span>${act ? `<span class="act">${act}</span>` : ''}</span>${d ? `<span class="s">${d}</span>` : ''}</div>`;
+    const titem = (k, t, d, act, key, sub) => `<div class="td-i tr${key ? ' key' : ''}${sub ? ' sub' : ''}"><span class="l">${k}</span><span class="v"><span class="vt">${t}</span>${act ? `<span class="act">${act}</span>` : ''}</span>${d ? `<span class="s">${d}</span>` : ''}</div>`;
     const cellOf = (it, i) => { const m = /^(\d{1,2}:\d{2})\s*·?\s*(.*)$/.exec(it.d || ''); const de = doneEntry(it, TODAY, log); const key = `${TODAY}|${i}`;
       const act = de ? ckOn : canWrite() && sessionFor(it, TODAY) && it.k !== 'core' ? ckBtn(key) : '';
-      return titem(`${m ? `<span class="num">${m[1]}</span> · ` : ''}${KIND[it.k] || ''}`, nbs(it.t), nbs(m ? m[2] : it.d || ''), act, it.key); };
+      const idle = it.k === 'rest' || it.k === 'free';
+      return titem(`${m ? `<span class="num">${m[1]}</span> · ` : ''}${KIND[it.k] || ''}`, nbs(it.t), nbs(m ? m[2] : it.d || ''), act, it.key, idle && day.items.some((x) => !['core', 'rest', 'free'].includes(x.k))); };
     const used = new Set(day ? day.items.map((it) => doneEntry(it, TODAY, log)).filter(Boolean).map((e) => e.id) : []);
     const extra = log.filter((e) => e.date === TODAY && kindOf(e) !== 'other' && !used.has(e.id));
     const extraCell = (e) => { const run = kindOf(e) === 'run';
@@ -514,7 +515,9 @@
         if (m >= s0 && m > s0) mo += `<i class="tk" style="left:${pos(iso(m))}%"></i>`;
         if ((z - a) / 864e5 >= 12) mo += `<span class="ml num" style="left:${(((a - s0) + (z - a) / 2) / 864e5 / len * 100).toFixed(2)}%">${m.getMonth() + 1}</span>`; }
       const now = TODAY >= se.from && TODAY <= to ? `<span class="ss-now" style="left:${((days(se.from, TODAY) - 0.5) / len * 100).toFixed(2)}%">오늘</span>` : '';
-      return `<div class="ss ${TODAY > to ? 'done' : TODAY >= se.from ? 'cur' : ''}" style="flex:${len}">
+      const span = `${se.from.slice(0, 4)}.${se.from.slice(5, 7)} – ${to.slice(0, 4) === se.from.slice(0, 4) ? to.slice(5, 7) : to.slice(0, 7).replace('-', '.')}`;
+      const fold = TODAY > to ? `<button type="button" class="ss-tg" aria-expanded="false"><span class="tg-n"><span class="ch">Chapter ${se.no}</span>${se.name}<span class="st">완료</span></span><span class="tg-s num">${span} · ${se.phases.map((x) => x.n).join(' · ')}</span><i class="tg-c" aria-hidden="true"></i></button>` : '';
+      return `<div class="ss ${TODAY > to ? 'done' : TODAY >= se.from ? 'cur' : ''}" style="flex:${len}">${fold}
         <div class="ss-k"><span class="num">${se.no}</span>${se.name}</div><div class="ss-d num">${dotD(se.from)} – ${dotD(to)}<span class="ss-st">${TODAY > to ? '완료' : TODAY >= se.from ? '진행 중' : '예정'}${se.race && TODAY <= to ? `<b class="ss-dd">${ddayText(dday(plan))}</b>` : ''}</span></div><p class="ss-a">${se.aim}</p>
         <div class="ss-ph">${now}<div class="ss-mo">${mo}</div>${ph}</div></div>`; }).join('');
     return `<div class="seasons"><div class="ss-top"><span class="ss-eye">Chapters</span></div>
@@ -524,6 +527,7 @@
   async function training() {
     const [plan, daily] = await Promise.all([load('plan'), load('daily')]); let log = await load('log').then(done);
     $('#goals').innerHTML = seasonBanner(plan);
+    $('#goals').onclick = (ev) => { const b = ev.target.closest('.ss-tg'); if (b) b.setAttribute('aria-expanded', b.parentElement.classList.toggle('open')); };
     if ($('#goalList')) $('#goalList').innerHTML = `<ul class="sg">${plan.goals.map((g) => `<li><span class="l">${esc(g.label)}</span><b class="v num">${esc(g.value)}</b><span class="s">${nbs(g.sub)}</span></li>`).join('')}</ul>`;
     const mon = monday(NOW), m0 = iso(mon), mo = NOW.getMonth() + 1;
     const paint = () => {
@@ -535,8 +539,8 @@
       $('#week').innerHTML = `${weekStrip(mon, plan, log)}<div class="stats" style="margin:16px 0 0">
         <div class="stat"><div class="l">Hyrox Training · ${mo}월 합계</div><div class="v num">${hyroxCount(log, MONTH0, TODAY)}<small>회</small></div><div class="s num">이번 주 ${hyroxCount(log, m0, TODAY)}회</div></div>
         <div class="stat"><div class="l">Running · ${mo}월 합계</div><div class="v num">${runM.km.toFixed(1)}<small>km · ${runM.n}회</small></div><div class="s num">이번 주 ${s.km.toFixed(1)}km${s.meta ? ` · 기본 계획 ${s.meta.run_km}km` : ''}</div></div>
-        <div class="stat"><div class="l">Sleep · 이번 주 평균</div><div class="v num">${wk.length ? hmHtml(avgOf(wk)) : '–'}</div><div class="s num">목표 ${plan.targets.sleep} · ${wk.length}일 기록</div></div>
-        <div class="stat"><div class="l">Intake · 이번 주 평균</div><div class="v num">${kc.length ? Math.round(avgOf(kc)).toLocaleString('en-US') : '–'}<small>kcal</small></div><div class="s num">${kc.length}일 기록</div></div></div>`;
+        <div class="stat"><div class="l">Sleep · 이번 주 평균</div><div class="v num">${wk.length ? hmHtml(avgOf(wk)) : '–'}</div><div class="s num">목표 ${plan.targets.sleep} · ${wk.length ? `${wk.length}일 기록` : '아직 기록 없음'}</div></div>
+        <div class="stat"><div class="l">Intake · 이번 주 평균</div><div class="v num">${kc.length ? `${Math.round(avgOf(kc)).toLocaleString('en-US')}<small>kcal</small>` : '–'}</div><div class="s num">${kc.length ? `${kc.length}일 기록` : '아직 기록 없음'}</div></div></div>`;
     };
     paint();
     $('#today').onclick = async (ev) => { const b = ev.target.closest('[data-done]'); if (!b) return;
