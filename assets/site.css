@@ -2112,3 +2112,8 @@ table.days.fold tr.month-row:hover td { color: var(--accent); }
 table.days.fold tr.month-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* Daily Records lines up with the other pages (the wide table still fits: 2 of 434 workout cells clip, with a tooltip) */
 @media (min-width: 1240px) { body[data-page="records"] .wrap { max-width: 1080px; } }
+
+/* ======== 1130zo: after the design pass. Less room under the last race, a quieter goal line on the Plan banner ======== */
+#races.plate { padding-bottom: 8px; }
+.plan-top .dday .count .r .th { font-size: 0.82rem; font-weight: 600; }
+@media (max-width: 640px) { .plan-top .dday .count .r .th { font-size: 0.72rem; line-height: 1.55; } }

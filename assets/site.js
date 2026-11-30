@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130zn';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zo';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -285,7 +285,7 @@
     const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
     const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(xs[i]).toFixed(1)} ${Y(p.y).toFixed(1)}`).join(' ');
     const grid = [0, 0.5, 1].map((f) => { const v = Math.min(...ys) + f * (Math.max(...ys) - Math.min(...ys) || 1); return `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(0,0,0,.06)"/><text class="ax" x="${L - 6}" y="${Y(v) + 3.5}" text-anchor="end">${o.fmt(v)}</text>`; }).join('');
-    const every = o.labels ? (o.every || Math.ceil(n / Math.floor((W - 50) / 40))) : 0; const iHi = ys.indexOf(Math.max(...ys)), iLo = ys.indexOf(Math.min(...ys)); const on = (i) => every && (i === n - 1 || ((i === iHi || i === iLo) && n - 1 - i > 3));      // a peak right beside the latest point would print over it
+    const every = o.labels ? (o.every || Math.ceil(n / Math.floor((W - 50) / 40))) : 0; const on = (i) => every && (n - 1 - i) % every === 0;
     const xe = o.labels ? Math.max(every, Math.ceil(n / Math.floor((W - 50) / 80))) : 0;
     const idx = o.labels ? pts.map((_, i) => i).filter((i) => (n - 1 - i) % xe === 0) : n > 2 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, n - 1];
     const anchor = (i) => (i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle');
@@ -525,7 +525,7 @@
       const fold = TODAY > to ? `<button type="button" class="ss-tg" aria-expanded="false"><span class="tg-n"><span class="ch">Chapter ${se.no}</span>${se.name}<span class="st">완료</span></span><span class="tg-s num">${span} · ${se.phases.map((x) => x.n).join(' · ')}</span><i class="tg-c" aria-hidden="true"></i></button>` : '';
       return `<div class="ss ${TODAY > to ? 'done' : TODAY >= se.from ? 'cur' : ''}" style="flex:${len}">${fold}
         <div class="ss-k"><span class="num">${se.no}</span>${se.name}</div><div class="ss-d num">${dotD(se.from)} – ${dotD(to)}<span class="ss-st">${TODAY > to ? '완료' : TODAY >= se.from ? '진행 중' : '예정'}${se.race && TODAY <= to ? `<b class="ss-dd">${ddayText(dday(plan))}</b>` : ''}</span></div><p class="ss-a">${se.aim}</p>
-        <div class="ss-ph">${now}<div class="ss-mo">${mo}</div>${ph}</div>${se.race && TODAY <= to && plan.goals ? `<ul class="ss-g">${plan.goals.map((g) => `<li><span class="l">${esc(g.label)}</span><b class="v num">${esc(g.value)}</b><span class="s">${esc(g.sub)}</span></li>`).join('')}</ul>` : ''}</div>`; }).join('');
+        <div class="ss-ph">${now}<div class="ss-mo">${mo}</div>${ph}</div></div>`; }).join('');
     return `<div class="seasons"><div class="ss-top"><span class="ss-eye">Chapters</span></div>
       <div class="ss-row">${blocks}</div></div>`;
   }
@@ -560,7 +560,7 @@
       catch (err) { alert(err.message); b.disabled = false; } };
     // ---- Training / Nutrition / Recovery charts ----
     // The four weekly charts share one x-axis: the same weeks, in the same positions, with the same labels.
-    const C = { weight: '#2b59c3', sleep: '#2b59c3', kcal: '#2b59c3', run: '#4487eb' };
+    const C = { weight: '#2b59c3', sleep: '#6b4fc8', kcal: '#d9731a', run: '#4487eb' };
     const firstDay = daily.length ? daily[0].date : TODAY; const firstMon = monday(parse(firstDay));
     const allWeeks = Math.round((mon - firstMon) / (7 * 864e5)) + 1;
     const draw = (nw) => {
@@ -678,6 +678,7 @@
     $('#weekTable').innerHTML = `<div class="wk-grid">${plan.weeks.map((w, i) => { const mon = parse(w.start); const now = w.start === thisMon;
       return `<a class="wkc${now ? ' now' : ''}${w.recovery ? ' rec' : ''}" href="#w-${w.start}"><div class="n"><b class="num">${i + 1}주차</b><span class="num">${md(mon)}–${md(addDays(mon, 6))}</span></div>
         <div class="t">${esc(w.label)}${now ? ' <span class="chip a">이번 주</span>' : ''}${w.recovery ? ' <span class="chip w">회복</span>' : ''}</div>
+        ${goalList(w.concept, 'c goals')}
         ${w.start <= thisMon ? (() => { const got = runSum(log, w.start, iso(addDays(mon, 6))).km;
           return `<div class="km run"><span class="num"><b>${got.toFixed(1)}</b> / ${w.run_km}km${now ? '<small> · 진행 중</small>' : ''}</span><i title="계획의 ${Math.round(got / w.run_km * 100)}%"><s style="width:${Math.min(100, got / w.run_km * 100).toFixed(1)}%"></s></i></div>`; })()
           : `<div class="km"><span class="num"><b>${w.run_km}</b>km${w.bonus_km ? `<small> · 보너스 +${w.bonus_km}</small>` : ''}</span><i></i></div>`}</a>`; }).join('')}</div>`;
@@ -721,7 +722,7 @@
       jn.textContent = `이번 주 계획 · ${md(m0)}–${m0.getMonth() === m6.getMonth() ? m6.getDate() : md(m6)}`; } else jn.hidden = true; }      // the jump link goes to this week's own plan
 
     // Paces: the newest row is "now"; older rows stay behind the fold so the change over time is visible.
-    const P = plan.paces || []; const cur = P[P.length - 1]; if (!cur) return;
+    const P = plan.paces || []; const cur = P[P.length - 1]; if (!cur) { $('#paces').innerHTML = '<p class="note" style="margin:0">페이스는 5km 기록 측정 뒤에 정해요.</p>'; return; }
     const secs = (s) => { const m = /(\d+):(\d+)/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
     const clock = (v) => `${Math.floor(v / 60)}:${pad(Math.round(v) % 60)}`;
     const lap = (s) => s.split('–').map((x) => secs(x)).filter((v) => v != null).map((v) => clock(Math.round(v * 0.4))).join('–');
@@ -1034,14 +1035,9 @@
       const dot = (d) => d.replace(/-/g, '.');
       $('#dayCount').textContent = '';
       const rb = $('#recapBox'); if (rb) rb.remove();     // kept across a re-render, with its chart
-      $('#dayList').innerHTML = `<h3 class="dl-h">Hyrox Training <span class="num">${dot(HYROX_START)} – ${dot(plan.race.date)}</span></h3>
-        <p class="note days-key">수면 막대는 목표 ${plan.targets.sleep} 대비 · 섭취는 목표를 넘으면 <b class="k1">주황</b>, 200kcal 넘게 넘으면 <b class="k2">빨강</b></p>${tableOf(a.out, true)}`
+      $('#dayList').innerHTML = `<h3 class="dl-h">Hyrox Training <span class="num">${dot(HYROX_START)} – ${dot(plan.race.date)}</span></h3>${tableOf(a.out, true)}`
         + (b.count ? `<h3 class="dl-h second">Weight Training <span class="num">2026.01.01 – ${dot(end)}</span></h3><div id="recapSlot"></div>${tableOf(b.out, false)}` : '');
       const slot = $('#recapSlot'); if (slot && rb) { slot.append(rb); if ($('#recapSec')) $('#recapSec').hidden = true; }
-      const t2 = document.querySelectorAll('#dayList table.days')[1];
-      if (t2) { t2.classList.add('fold'); let seen = 0, shut = false;
-        t2.querySelectorAll('tbody > tr').forEach((tr) => { if (tr.classList.contains('month-row')) { shut = seen++ > 0; tr.classList.toggle('shut', shut); tr.tabIndex = 0; tr.setAttribute('role', 'button'); tr.setAttribute('aria-expanded', String(!shut)); }
-          else tr.classList.toggle('mh', shut); }); }
     }
     // The form remembers what it showed when it was filled. Saving writes only the fields changed since then, so a form left open
     // (or opened from an older copy) never blanks what another device saved in the meantime.
@@ -1109,11 +1105,7 @@
     if (LOCAL && !token()) $('#dayPreview').hidden = false;
     $('#dayNew').onclick = () => open(TODAY); $('#dayCancel').onclick = () => { $('#dayFormWrap').hidden = true; };
     // a row opens to show everything written for that day; the date itself opens the form
-    const foldMonth = (mr) => { const shut = !mr.classList.contains('shut'); mr.classList.toggle('shut', shut); mr.setAttribute('aria-expanded', String(!shut));
-      for (let r = mr.nextElementSibling; r && !r.classList.contains('month-row'); r = r.nextElementSibling) r.classList.toggle('mh', shut); };
-    $('#dayList').onkeydown = (ev) => { const mr = ev.target.closest('table.days.fold tr.month-row'); if (mr && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); foldMonth(mr); } };
     $('#dayList').onclick = (ev) => { const b = ev.target.closest('[data-edit]'); if (b) { open(b.dataset.edit); return; }
-      const mr = ev.target.closest('table.days.fold tr.month-row'); if (mr) { foldMonth(mr); return; }
       // a row opens only on a phone, where bed, wake and the macros have no column of their own; on a wide screen everything is already in the row
       if (!matchMedia('(max-width: 640px)').matches) return;
       const tr = ev.target.closest('tbody tr'); if (!tr || tr.classList.contains('month-row') || tr.classList.contains('more-row')) return;

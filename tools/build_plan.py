@@ -47,10 +47,11 @@ WED_KM = {D(2026, 11, 23): 10, D(2026, 11, 30): 9, D(2026, 12, 7): 9, D(2026, 12
           D(2026, 12, 28): 9, D(2027, 1, 4): 8, D(2027, 1, 11): 9, D(2027, 1, 18): 10, D(2027, 1, 25): 9}
 
 # Running paces, oldest first. Add a row whenever they are re-set (5 km test, a race, a clear change in feel).
-PACES = [
-    {"date": "2026-11-25", "basis": "시작 추정값 · 11월 러닝 기록 기준",
-     "easy": "5:50–6:15", "tempo": "4:40", "threshold": "4:35", "rep1k": "4:10", "rep300": "72–75초"},
-]
+# Empty until the 12/2 5 km test (the user's call, 2026-11-30); the site says so in place of the table.
+# The starting estimates that were shown before, for reference:
+#   {"date": "2026-11-25", "basis": "시작 추정값 · 11월 러닝 기록 기준",
+#    "easy": "5:50–6:15", "tempo": "4:40", "threshold": "4:35", "rep1k": "4:10", "rep300": "72–75초"},
+PACES = []
 
 # What each week is for, in one line (shown beside the week's name).
 CONCEPT = {
