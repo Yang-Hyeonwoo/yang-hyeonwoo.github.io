@@ -1832,3 +1832,17 @@ table.races td.res b.pb-hl, .races-key .pb-hl { padding: 0 3px; background: line
 .races .sr, .plate .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .races-key { margin: 12px 0 0; text-align: right; font-size: 0.72rem; color: var(--muted); }
 .races-key .pb-hl { margin-right: 6px; color: var(--ink); font-weight: 600; }
+
+/* ======== 1130n: planned sessions on the log calendar: quiet grey text with a small dot, no box ======== */
+body[data-page="log"] .cal-d .p.plan, body[data-page="log"] .cal-d .p.plan.k-weights, body[data-page="log"] .cal-d .p.plan.k-cycle {
+  position: relative; background: none; box-shadow: none; color: #8b909b; font-weight: 500; padding: 2px 4px 2px 13px; }
+body[data-page="log"] .cal-d .p.plan::before { content: ""; position: absolute; left: 4px; top: calc(2px + 0.65em - 2.5px); width: 5px; height: 5px; border-radius: 50%; background: var(--kc); opacity: 0.5; }
+body[data-page="log"] .cal-d .p.plan svg { display: none; }
+@media (max-width: 640px) {
+  body[data-page="log"] .cal-d .p.plan, body[data-page="log"] .cal-d .p.plan.k-weights, body[data-page="log"] .cal-d .p.plan.k-cycle { padding: 1px 2px 1px 8px; }
+  body[data-page="log"] .cal-d .p.plan::before { left: 1px; top: calc(1px + 0.65em - 2px); width: 4px; height: 4px; }
+}
+@media (max-width: 640px) {
+  body[data-page="log"] .cal-d .p.plan, body[data-page="log"] .cal-d .p.plan.k-weights, body[data-page="log"] .cal-d .p.plan.k-cycle { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 1px 0; }
+  body[data-page="log"] .cal-d .p.plan::before { position: static; flex: none; margin: 0; }
+}
