@@ -1960,3 +1960,8 @@ table.races td.res b.pb-hl { padding: 1px 4px; background: linear-gradient(trans
   #today .td-i.tr.sub .v { font-size: 0.95rem; }
   #today .td-i.tr .act { margin-top: 0; }
 }
+
+/* ======== 1130zc: more room between today's session name and its check button ======== */
+#today .td-i.tr .v { column-gap: 16px; align-items: center; }
+#today .td-i.tr .act { margin-top: 0; }
+@media (max-width: 640px) { #today .td-i.tr .v { column-gap: 18px; } }
