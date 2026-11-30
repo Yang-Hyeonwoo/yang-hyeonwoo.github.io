@@ -1731,3 +1731,8 @@ body[data-page="log"] .cal-d.planned .dn { color: var(--muted); }
 
 /* Race Records: every row keeps room for the PB mark, so all rows are as tall as a PB row */
 table.races .pbm.no { visibility: hidden; }
+
+/* ======== 1130f: group heads back in the page's sans: small, dark, title case, a dot and one hairline ======== */
+table.days tr.grp th, table.days tr.grp th.g-sl, table.days tr.grp th.g-nu, table.days tr.grp th.g-wo {
+  font-family: inherit; font-style: normal; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em; color: var(--ink); padding: 14px 6px 9px; }
+table.days tr.grp th.gs::before { width: 5px; height: 5px; margin-right: 7px; vertical-align: 0.16em; }
