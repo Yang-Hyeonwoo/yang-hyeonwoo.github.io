@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130zc';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zd';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -694,10 +694,17 @@
         const hol = holiday(d);      // HY5 is likely closed on a public holiday
         return `<tr${hol ? ' class="hol"' : ''}><td class="dcol"><span class="dw">${WD[dt.getDay()]}</span><span class="dd num">${md(dt)}</span>${hol ? `<span class="dh">${esc(hol)}</span>` : ''}</td><td class="tr"><ul class="plan-items pi2">${items}</ul><div class="m-nut num">${ate ? nbs(`목표 ${kc} · 기록 ${n0(ate.kcal)}kcal`) : kc}</div></td>
           <td class="num d-only nut"><b>${n0(day.kcal)}</b>kcal${ate ? `<span class="ate">기록 <b>${n0(ate.kcal)}</b></span>` : ''}</td></tr>`; }).join('');
-      return `<section class="plate plan-week${w.start === thisMon ? ' now' : ''}" id="w-${w.start}"><div class="hd"><div class="hd-t"><h3>${esc(w.label)}</h3><span class="wkno num">${wi + 1}주차</span><span class="num muted">${md(mon)}–${md(addDays(mon, 6))}</span>${w.recovery ? '<span class="tag w">회복 주</span>' : ''}${w.start === thisMon ? '<span class="tag a">이번 주</span>' : ''}</div>
-        <div class="hd-r">러닝 기본 <b class="num">${w.run_km}km</b><span class="sep"> · </span>${nbs(w.run_note, ' + ')}${w.bonus_km ? `<span class="sep"> · </span><span class="nb">보너스 +${w.bonus_km}km</span>` : ''}</div></div>
-        ${w.concept ? goalList(w.concept, 'concept goals') : ''}
-        <div class="scroll-x"><table class="t"><thead><tr><th class="dcol">Day</th><th>Training</th><th class="d-only nut">Calories</th></tr></thead><tbody>${rows}</tbody></table></div></section>`; }).join('');
+      const past = iso(addDays(mon, 6)) < TODAY;
+      return `<section class="plate plan-week${w.start === thisMon ? ' now' : ''}${past ? ' past' : ''}" id="w-${w.start}"><div class="hd"${past ? ` role="button" tabindex="0" aria-expanded="false" aria-controls="wb-${w.start}"` : ''}><div class="hd-t"><h3>${esc(w.label)}</h3><span class="wkno num">${wi + 1}주차</span><span class="num muted">${md(mon)}–${md(addDays(mon, 6))}</span>${w.recovery ? '<span class="tag w">회복 주</span>' : ''}${w.start === thisMon ? '<span class="tag a">이번 주</span>' : ''}</div>
+        <div class="hd-r">러닝 기본 <b class="num">${w.run_km}km</b><span class="sep"> · </span>${nbs(w.run_note, ' + ')}${w.bonus_km ? `<span class="sep"> · </span><span class="nb">보너스 +${w.bonus_km}km</span>` : ''}</div>${past ? '<i class="pw-c" aria-hidden="true"></i>' : ''}</div>
+        <div class="pw-b" id="wb-${w.start}">${w.concept ? goalList(w.concept, 'concept goals') : ''}
+        <div class="scroll-x"><table class="t"><thead><tr><th class="dcol">Day</th><th>Training</th><th class="d-only nut">Calories</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`; }).join('');
+    const openWeek = (sec, on) => { sec.classList.toggle('open', on); const h = $('.hd', sec); if (h) h.setAttribute('aria-expanded', on); };
+    $('#weeks').onclick = (ev) => { const h = ev.target.closest('.plan-week.past > .hd'); if (h) openWeek(h.parentElement, !h.parentElement.classList.contains('open')); };
+    $('#weeks').onkeydown = (ev) => { const h = ev.target.closest('.plan-week.past > .hd'); if (h && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); h.click(); } };
+    // a link to a week that has ended (the week cards above, or an address with #w-…) opens it
+    const openHash = () => { const sec = /^#w-/.test(location.hash) && document.getElementById(location.hash.slice(1)); if (sec && sec.classList.contains('past')) openWeek(sec, true); };
+    openHash(); window.addEventListener('hashchange', openHash);
     const now = document.getElementById(`w-${thisMon}`); if (now && location.hash === '#now') now.scrollIntoView();
     const jn = $('.jump a.now'); if (jn) { if (now) { const m0 = parse(thisMon), m6 = addDays(m0, 6); jn.href = `#w-${thisMon}`;
       jn.textContent = `이번 주 계획 · ${md(m0)}–${m0.getMonth() === m6.getMonth() ? m6.getDate() : md(m6)}`; } else jn.hidden = true; }      // the jump link goes to this week's own plan

@@ -1965,3 +1965,12 @@ table.races td.res b.pb-hl { padding: 1px 4px; background: linear-gradient(trans
 #today .td-i.tr .v { column-gap: 16px; align-items: center; }
 #today .td-i.tr .act { margin-top: 0; }
 @media (max-width: 640px) { #today .td-i.tr .v { column-gap: 18px; } }
+
+/* ======== 1130zd: Weekly Plans. A week that has ended folds to its header; a tap on the header opens it ======== */
+.plan-week.past > .hd { position: relative; padding-right: 36px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.plan-week.past:not(.open) > .hd { margin-bottom: 0; }
+.plan-week.past:not(.open) > .pw-b { display: none; }
+.plan-week.past > .hd:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.plan-week .pw-c { position: absolute; right: 6px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 0.2s ease; }
+.plan-week.past.open .pw-c { margin-top: -4.5px; transform: rotate(-135deg); }
+.plan-week.past > .hd:hover .pw-c { border-color: var(--ink); }
