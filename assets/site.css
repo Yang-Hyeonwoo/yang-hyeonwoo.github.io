@@ -1846,3 +1846,41 @@ body[data-page="log"] .cal-d .p.plan svg { display: none; }
   body[data-page="log"] .cal-d .p.plan, body[data-page="log"] .cal-d .p.plan.k-weights, body[data-page="log"] .cal-d .p.plan.k-cycle { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 1px 0; }
   body[data-page="log"] .cal-d .p.plan::before { position: static; flex: none; margin: 0; }
 }
+
+/* ======== 1130o: seasons as phases: each season's aim and its phases on a line, today marked, nothing else ======== */
+.seasons { padding: 26px 32px 26px; }
+.seasons .ss-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.seasons .ss-eye { font-family: var(--display); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+.seasons .ss-race { font-size: 0.74rem; color: rgba(255, 255, 255, 0.55); white-space: nowrap; }
+.seasons .ss-race b { margin-left: 10px; font-weight: 600; color: #fff; }
+.seasons .ss-row { display: flex; gap: 24px; }
+.seasons .ss { min-width: 0; }
+.seasons .ss-k { display: flex; align-items: baseline; gap: 8px; font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em; }
+.seasons .ss-k span { font-size: 0.64rem; font-weight: 600; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.45); }
+.seasons .ss.cur .ss-k span { color: #7ea3ff; }
+.seasons .ss-d { margin-top: 2px; font-size: 0.7rem; color: rgba(255, 255, 255, 0.5); }
+.seasons .ss-a { margin: 8px 0 0; font-size: 0.84rem; font-weight: 500; color: rgba(255, 255, 255, 0.86); word-break: keep-all; }
+/* the phases: a bar each, the name and months under it */
+.seasons .ss-ph { position: relative; display: flex; gap: 3px; margin-top: 30px; }
+.seasons .ph { min-width: 0; }
+.seasons .ph i { display: block; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.42); }
+.seasons .ss.cur .ph i, .seasons .ss:not(.done) .ph i { background: #7ea3ff; }
+.seasons .ss.cur .ph.next i { opacity: 0.4; }
+.seasons .ph b { display: block; margin-top: 9px; font-size: 0.74rem; font-weight: 600; color: rgba(255, 255, 255, 0.82); white-space: nowrap; }
+.seasons .ph span { display: block; margin-top: 1px; font-size: 0.64rem; color: rgba(255, 255, 255, 0.45); white-space: nowrap; }
+.seasons .ph.now b { color: #fff; }
+.seasons .ss.cur .ph.next b { color: rgba(255, 255, 255, 0.6); }
+/* today: a hairline across the bar, a small plain word above it */
+.seasons .ss-now { position: absolute; bottom: 100%; margin-bottom: -4px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 0.62rem; font-weight: 500; font-style: normal; letter-spacing: 0; color: rgba(255, 255, 255, 0.75); white-space: nowrap; }
+.seasons .ss-now::after { content: ""; width: 1.5px; height: 12px; border-radius: 1px; background: #fff; }
+@media (max-width: 640px) {
+  .seasons { padding: 18px 18px 20px; }
+  .seasons .ss-top { margin-bottom: 18px; }
+  .seasons .ss-eye { font-size: 1.25rem; }
+  .seasons .ss-row { flex-direction: column; gap: 22px; }
+  .seasons .ss { flex: none !important; }
+  .seasons .ss-ph { margin-top: 26px; }
+  .seasons .ph b { font-size: 0.7rem; }
+}
+@media (max-width: 640px) { .seasons .ss { flex: 0 0 auto !important; width: 100%; } .seasons .ss-race { font-size: 0.66rem; } }

@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130n';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130o';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -485,44 +485,39 @@
       <div class="r"><span class="lbl">${wkNow ? '이번 주 목표' : '이번 달 테마'}</span><span class="th">${esc(wkNow ? wkNow.concept : cur.theme).split(' · ').map((x) => `<span class="nb">${x}</span>`).join('<span class="sep"> · </span>')}</span><span>${esc(plan.race.date_note)}</span></div></div>
       </div>`;
   }
-  // The year in seasons (top of Home): one timeline from January to race day, the weight-training season and the Hyrox
-  // season on it, and under each what it was for, how it was trained and a few numbers that show it.
-  const SEASON_START = '2026-01-01';
-  function seasonBanner(plan, log) {
-    const t0 = parse(SEASON_START), t1 = parse(plan.race.date); const span = t1 - t0;
-    const at = (d) => Math.max(0, Math.min(100, ((parse(d) - t0) / span) * 100)).toFixed(2);
+  // The year in seasons (top of Home): each season with its aim and its phases on one line, today marked. Kept sparse on
+  // purpose: it is the first thing on the site. Weight phases are read from the record (weight rose to a July peak, then fell);
+  // the Hyrox phases follow the roadmap.
+  const SEASONS = [
+    { no: '01', name: 'Weight Training', aim: '근력과 근육량', from: '2026-01-01', to: '2026-11-21', phases: [
+      { n: '재적응', m: '1–2월', to: '2026-02-28', t: 'PT로 웨이트 다시 다지기' },
+      { n: '벌크업', m: '3–7월', to: '2026-07-31', t: '섭취와 체중을 늘리며 중량 올리기' },
+      { n: '커팅', m: '8–11월', to: '2026-11-21', t: '중량은 지키고 체지방 줄이기' }] },
+    { no: '02', name: 'Hyrox Pro', aim: '근력은 지키고 근지구력·러닝 끌어올리기', from: '2026-11-22', to: null, phases: [
+      { n: '적응', m: '12월', to: '2027-01-03', t: 'Hyrox Training 적응 · 페이스 찾기' },
+      { n: '빌드업', m: '1–2월', to: '2027-02-28', t: '러닝 거리와 스피드 · 프로 무게' },
+      { n: '10K', m: '3월', to: '2027-04-04', t: '10K 대회' },
+      { n: '레이스', m: '4–5월', to: null, t: '레이스 리허설 · 조절 후 출전' }] },
+  ];
+  function seasonBanner(plan) {
+    const days = (a, b) => (parse(b) - parse(a)) / 864e5 + 1;
     const dotD = (d) => d.replace(/-/g, '.');
-    // months along the line: the month's number, its year under January
-    let ticks = '';
-    for (let m = new Date(t0); m <= t1; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
-      const d = iso(m); ticks += `<span class="sb-m${m.getMonth() === 0 ? ' y' : ''}" style="left:${at(d)}%"><b class="num">${m.getMonth() + 1}</b>${m.getMonth() === 0 ? `<em class="num">${m.getFullYear()}</em>` : ''}</span>`; }
-    // season 1 numbers: weight days, and the first and final weight of the two big lifts
-    const W = log.filter((e) => e.session === 'Weight Training' && e.date < HYROX_START).sort((a, b) => (a.date < b.date ? -1 : 1));
-    const lift = (name) => { const pts = W.map((e) => { const l = liftSets(e).find((x) => x.name === name); const v = l ? Math.max(0, ...l.sets.map((x) => x.kg || 0)) : 0; return v ? { d: e.date, y: v } : null; }).filter(Boolean);
-      if (pts.length < 2) return ''; const lm = pts[pts.length - 1].d.slice(0, 7); const end = Math.max(...pts.filter((q) => q.d.slice(0, 7) === lm).map((q) => q.y));
-      return `${name.replace(' Press', '')} <b class="num">${+pts[0].y.toFixed(1)} → ${+end.toFixed(1)}kg</b>`; };
-    const s1 = [`웨이트 <b class="num">${W.length}일</b>`, lift('Bench Press'), lift('Squat')].filter(Boolean);
-    // season 2 numbers: days to go, Hyrox classes and running since it began
-    const hy = hyroxCount(log, HYROX_START, TODAY), km = runSum(log, HYROX_START, TODAY).km;
-    const goal = (l) => (plan.goals.find((g) => g.label.includes(l)) || {}).value;
-    const s2 = [`<b class="num">${ddayText(dday(plan))}</b>`, `Hyrox <b class="num">${hy}회</b>`, `러닝 <b class="num">${km.toFixed(0)}km</b>`];
-    const col = (cls, no, name, dates, aim, how, nums) => `<div class="sb-s ${cls}"><div class="sb-k"><span class="num">${no}</span>${name}</div>
-      <div class="sb-d num">${dates}</div><p class="sb-a">${aim}</p><p class="sb-h">${how}</p><p class="sb-n">${nums.join('<span class="sep">·</span>')}</p></div>`;
-    const wEnd = iso(addDays(parse(HYROX_START), -1));
-    return `<div class="seasons"><div class="sb-top"><span class="sb-eye">Seasons</span><span class="sb-yr num">${t0.getFullYear()} – ${t1.getFullYear()}</span></div>
-      <div class="sb-line" role="img" aria-label="웨이트 시즌 ${dotD(SEASON_START)}–${dotD(wEnd)}, Hyrox 시즌 ${dotD(HYROX_START)}–${dotD(plan.race.date)}">
-        <i class="sb-seg w" style="left:0;width:${at(HYROX_START)}%"></i><i class="sb-seg h" style="left:${at(HYROX_START)}%;right:0"></i>
-        <i class="sb-now" style="left:${at(TODAY)}%"><span>Today</span></i><i class="sb-end"></i>
-        <div class="sb-ms">${ticks}</div></div>
-      <div class="sb-cols" style="--split:${at(HYROX_START)}%">
-        ${col('w', '01', 'Weight Training', `${dotD(SEASON_START)} – ${dotD(wEnd)}`, '근력과 근육량', '주 4–5회 분할 웨이트 · 러닝은 가볍게 곁들이기', s1)}
-        ${col('h', '02', 'Hyrox Pro', `${dotD(HYROX_START)} – ${dotD(plan.race.date)}`, `${esc(plan.race.name)} ${esc(plan.race.division)}${goal('Hyrox') ? ` · 목표 ${esc(goal('Hyrox'))}` : ''}`, '주 4회 Hyrox Training · 러닝 거리 두 배로 · 웨이트는 주 1회', s2)}
-      </div></div>`;
+    const blocks = SEASONS.map((se) => { const to = se.to || plan.race.date; const len = days(se.from, to);
+      let from = se.from;
+      const ph = se.phases.map((x) => { const end = x.to || to; const w = days(from, end); const st = TODAY > end ? 'past' : TODAY >= from ? 'now' : 'next';
+        const out = `<div class="ph ${st}" style="flex:${w}" title="${esc(x.t)}"><i></i><b>${x.n}</b><span class="num">${x.m}</span></div>`; from = iso(addDays(parse(end), 1)); return out; }).join('');
+      const now = TODAY >= se.from && TODAY <= to ? `<span class="ss-now" style="left:${((days(se.from, TODAY) - 0.5) / len * 100).toFixed(2)}%">오늘</span>` : '';
+      return `<div class="ss ${TODAY > to ? 'done' : TODAY >= se.from ? 'cur' : ''}" style="flex:${len}">
+        <div class="ss-k"><span class="num">${se.no}</span>${se.name}</div><div class="ss-d num">${dotD(se.from)} – ${dotD(to)}</div><p class="ss-a">${se.aim}</p>
+        <div class="ss-ph">${now}${ph}</div></div>`; }).join('');
+    const race = parse(plan.race.date);
+    return `<div class="seasons"><div class="ss-top"><span class="ss-eye">Seasons</span><span class="ss-race num">${esc(plan.race.name)} · ${race.getMonth() + 1}/${race.getDate()}<b>${ddayText(dday(plan))}</b></span></div>
+      <div class="ss-row">${blocks}</div></div>`;
   }
 
   async function training() {
     const [plan, daily] = await Promise.all([load('plan'), load('daily')]); let log = await load('log').then(done);
-    $('#goals').innerHTML = seasonBanner(plan, log);
+    $('#goals').innerHTML = seasonBanner(plan);
     if ($('#goalList')) $('#goalList').innerHTML = `<ul class="sg">${plan.goals.map((g) => `<li><span class="l">${esc(g.label)}</span><b class="v num">${esc(g.value)}</b><span class="s">${nbs(g.sub)}</span></li>`).join('')}</ul>`;
     const mon = monday(NOW), m0 = iso(mon), mo = NOW.getMonth() + 1;
     const paint = () => {
