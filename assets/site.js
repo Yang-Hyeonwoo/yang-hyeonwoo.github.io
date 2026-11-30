@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130zl';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zm';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -662,7 +662,7 @@
     // what was actually done: a run as distance, pace, time and heart rate; anything else as its time and heart rate
     const facts = (e) => [isRun(e) && e.km ? `${(+e.km).toFixed(1)}km` : '', isRun(e) && runPace(e) ? `${runPace(e)}/km` : '', e.minutes ? durText(e.minutes) : '', e.avg_hr ? `평균 심박 ${e.avg_hr}` : ''].filter(Boolean);
     const extraTitle = (e) => { const k = kindOf(e); return k === 'run' ? `${e.km >= 10 ? '롱런' : '러닝'} ${e.km ? `${(+e.km).toFixed(1)}km` : ''}`.trim() : k === 'hyrox' ? hyLabel(e) : k === 'weights' ? `웨이트${e.format ? ` · ${e.format}` : ''}` : e.session; };
-    const thisMon = iso(monday(NOW));
+    const thisMon = iso(monday(NOW)), nextMon = iso(addDays(monday(NOW), 7));
     const phase = [...plan.roadmap].reverse().find((r) => r.from <= TODAY) || plan.roadmap[0];
     { const R = plan.roadmap, race = parse(plan.race.date), t0 = parse(TODAY);
       const span = (i) => [parse(R[i].from), i + 1 < R.length ? parse(R[i + 1].from) : addDays(race, 1)];
@@ -678,17 +678,18 @@
     $('#weekTable').innerHTML = `<div class="wk-grid">${plan.weeks.map((w, i) => { const mon = parse(w.start); const now = w.start === thisMon;
       return `<a class="wkc${now ? ' now' : ''}${w.recovery ? ' rec' : ''}" href="#w-${w.start}"><div class="n"><b class="num">${i + 1}주차</b><span class="num">${md(mon)}–${md(addDays(mon, 6))}</span></div>
         <div class="t">${esc(w.label)}${now ? ' <span class="chip a">이번 주</span>' : ''}${w.recovery ? ' <span class="chip w">회복</span>' : ''}</div>
-        ${goalList(w.concept, 'c goals')}
         ${w.start <= thisMon ? (() => { const got = runSum(log, w.start, iso(addDays(mon, 6))).km;
           return `<div class="km run"><span class="num"><b>${got.toFixed(1)}</b> / ${w.run_km}km${now ? '<small> · 진행 중</small>' : ''}</span><i title="계획의 ${Math.round(got / w.run_km * 100)}%"><s style="width:${Math.min(100, got / w.run_km * 100).toFixed(1)}%"></s></i></div>`; })()
           : `<div class="km"><span class="num"><b>${w.run_km}</b>km${w.bonus_km ? `<small> · 보너스 +${w.bonus_km}</small>` : ''}</span><i></i></div>`}</a>`; }).join('')}</div>`;
     $('#weeks').innerHTML = plan.weeks.map((w, wi) => { const mon = parse(w.start);
       const tone = (it) => (it.k === 'commute' ? 'run' : it.k);     // bullet colour: the same three kinds as the charts
       const used = new Set(); let nPlan = 0, nDone = 0;
+      const pdOf = (d) => { if (!d) return ''; const ps = d.split(' · '); const head = ps.filter((x, i) => (i === 0 && /^\d{1,2}:\d{2}/.test(x)) || /^총 [\d.]+km$/.test(x)); const rest = ps.filter((x) => !head.includes(x));
+        return head.length && rest.length && d.length > 26 ? `<div class="pd hd1">${nbs(head.join(' · '))}</div><div class="pd">${nbs(rest.join(' · '))}</div>` : `<div class="pd">${nbs(d)}</div>`; };
       const li = (it, d) => { const quiet = it.k === 'free' || it.k === 'rest'; const de = quiet ? null : doneEntry(it, d, log); const ok = !!de; if (de) used.add(de); if (!quiet) { nPlan++; if (ok) nDone++; }
         const tags = [it.key && '<span class="tag a">핵심</span>', it.first && '<span class="tag w">첫 Hyrox Training</span>', ok && '<span class="tag g">완료</span>'].filter(Boolean).join('');
         const got = de && isRun(de) ? facts(de) : [];      // a run done as planned also shows how far and how fast it really went
-        return `<li class="${quiet ? 'quiet' : `k-${tone(it)}`}${ok ? ' done' : ''}"><i class="dot${quiet ? ' none' : ` k-${tone(it)}`}${ok ? ' on' : ''}" aria-hidden="true"></i><div class="pb"><div class="pt"><b>${nbs(it.t)}</b>${tags}</div>${it.d ? `<div class="pd">${nbs(it.d)}</div>` : ''}${got.length ? `<div class="pa num"><em>기록</em>${nbs(got.join(' · '))}</div>` : ''}</div></li>`; };
+        return `<li class="${quiet ? 'quiet' : `k-${tone(it)}`}${ok ? ' done' : ''}"><i class="dot${quiet ? ' none' : ` k-${tone(it)}`}${ok ? ' on' : ''}" aria-hidden="true"></i><div class="pb"><div class="pt"><b>${nbs(it.t)}</b>${tags}</div>${pdOf(it.d)}${got.length ? `<div class="pa num"><em>기록</em>${nbs(got.join(' · '))}</div>` : ''}</div></li>`; };
       // a session logged on a day the plan left free (or not planned at all) is shown as it was done, in place of "자유"
       const xli = (e) => { const k = kindOf(e); const f = facts(e).filter((x) => !(k === 'run' && /^[\d.]+km$/.test(x)));      // the distance is already in the title
         return `<li class="k-${k} done x"><i class="dot k-${k} on" aria-hidden="true"></i><div class="pb"><div class="pt"><b>${esc(extraTitle(e))}</b><span class="tag g">기록</span></div>${f.length ? `<div class="pa num">${nbs(f.join(' · '))}</div>` : ''}</div></li>`; };
@@ -701,12 +702,12 @@
         const hol = holiday(d);      // HY5 is likely closed on a public holiday
         return `<tr${hol ? ' class="hol"' : ''}><td class="dcol"><span class="dw">${WD[dt.getDay()]}</span><span class="dd num">${md(dt)}</span>${hol ? `<span class="dh">${esc(hol)}</span>` : ''}</td><td class="tr"><ul class="plan-items pi2">${items}</ul><div class="m-nut num">${ate ? nbs(`목표 ${kc} · 기록 ${n0(ate.kcal)}kcal`) : kc}</div></td>
           <td class="num d-only nut"><b>${n0(day.kcal)}</b>kcal${ate ? `<span class="ate">기록 <b>${n0(ate.kcal)}</b></span>` : ''}</td></tr>`; }).join('');
-      const past = iso(addDays(mon, 6)) < TODAY;
+      const past = iso(addDays(mon, 6)) < TODAY, fold = past || w.start > nextMon;
       const sun = iso(addDays(mon, 6)), inW = log.filter((e) => e.date >= w.start && e.date <= sun);
       const rs = runSum(log, w.start, sun), cnt = (k) => inW.filter((e) => kindOf(e) === k).length;
       const doneLine = `러닝 <b class="num">${rs.km.toFixed(1)}km</b> · <span class="num">${rs.n}회 (계획 ${w.run_km}km)</span><span class="sep"> · </span>Hyrox <b class="num">${cnt('hyrox')}회</b><span class="sep"> · </span>웨이트 <b class="num">${cnt('weights')}회</b><span class="sep"> · </span>계획 완료 <b class="num">${nDone}/${nPlan}</b>`;
-      return `<section class="plate plan-week${w.start === thisMon ? ' now' : ''}${past ? ' past' : ''}" id="w-${w.start}"><div class="hd"${past ? ` role="button" tabindex="0" aria-expanded="false" aria-controls="wb-${w.start}"` : ''}><div class="hd-t"><h3>${esc(w.label)}</h3><span class="wkno num">${wi + 1}주차</span><span class="num muted">${md(mon)}–${md(addDays(mon, 6))}</span>${w.recovery ? '<span class="tag w">회복 주</span>' : ''}${w.start === thisMon ? '<span class="tag a">이번 주</span>' : ''}</div>
-        <div class="hd-r">${past ? doneLine : `러닝 기본 <b class="num">${w.run_km}km</b><span class="sep"> · </span>${nbs(w.run_note, ' + ')}${w.bonus_km ? `<span class="sep"> · </span><span class="nb">보너스 +${w.bonus_km}km</span>` : ''}`}</div>${past ? '<i class="pw-c" aria-hidden="true"></i>' : ''}</div>
+      return `<section class="plate plan-week${w.start === thisMon ? ' now' : ''}${fold ? ' past' : ''}" id="w-${w.start}"><div class="hd"${fold ? ` role="button" tabindex="0" aria-expanded="false" aria-controls="wb-${w.start}"` : ''}><div class="hd-t"><h3>${esc(w.label)}</h3><span class="wkno num">${wi + 1}주차</span><span class="num muted">${md(mon)}–${md(addDays(mon, 6))}</span>${w.recovery ? '<span class="tag w">회복 주</span>' : ''}${w.start === thisMon ? '<span class="tag a">이번 주</span>' : ''}</div>
+        <div class="hd-r">${past ? doneLine : `러닝 기본 <b class="num">${w.run_km}km</b><span class="sep"> · </span>${nbs(w.run_note, ' + ')}${w.bonus_km ? `<span class="sep"> · </span><span class="nb">보너스 +${w.bonus_km}km</span>` : ''}`}</div>${fold ? '<i class="pw-c" aria-hidden="true"></i>' : ''}</div>
         <div class="pw-b" id="wb-${w.start}">${w.concept ? goalList(w.concept, 'concept goals') : ''}
         <div class="scroll-x"><table class="t"><thead><tr><th class="dcol">Day</th><th>Training</th><th class="d-only nut">Calories</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`; }).join('');
     const openWeek = (sec, on) => { sec.classList.toggle('open', on); const h = $('.hd', sec); if (h) h.setAttribute('aria-expanded', on); };
