@@ -1710,3 +1710,15 @@ table.days td:first-child > .wd { width: 3em; }
   table.days .dbtn { grid-template-columns: 2.9em 2.7em; }
   table.days td:first-child > .wd { width: 2.7em; }
 }
+
+/* ======== 1130d: Daily Records group heads: quiet serif titles on one hairline, colour only as a small mark ======== */
+table.days tr.grp th, table.days tr.grp th.g-sl, table.days tr.grp th.g-nu, table.days tr.grp th.g-wo {
+  padding: 14px 6px 8px; font-family: var(--display); font-size: 1.02rem; font-weight: 600; font-style: italic; letter-spacing: 0;
+  text-transform: none; color: var(--ink); box-shadow: inset 0 -1px 0 var(--line); border-left: 0; }
+table.days tr.grp th.gs::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 0 0; border-radius: 50%; vertical-align: 0.14em; }
+table.days tr.grp th.g-sl::before { background: #5b7fd6; }
+table.days tr.grp th.g-nu::before { background: #d08a4a; }
+table.days tr.grp th.g-wo { }
+table.days tr.grp th.g-wo::before { background: #5aa077; }
+table.days tr.grp th.gs + th.gs { box-shadow: inset 0 -1px 0 var(--line), inset 1px 0 0 #fff; }
+table.days tr.grp th:first-child { box-shadow: inset 0 -1px 0 var(--line); }
