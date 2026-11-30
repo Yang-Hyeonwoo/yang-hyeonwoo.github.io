@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130a';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130b';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -631,20 +631,18 @@
       // a session logged on a day the plan left free (or not planned at all) is shown as it was done, in place of "자유"
       const xli = (e) => { const k = kindOf(e); const f = facts(e).filter((x) => !(k === 'run' && /^[\d.]+km$/.test(x)));      // the distance is already in the title
         return `<li class="k-${k} done x"><i class="dot k-${k} on" aria-hidden="true"></i><div class="pb"><div class="pt"><b>${esc(extraTitle(e))}</b><span class="tag g">기록</span></div>${f.length ? `<div class="pa num">${nbs(f.join(' · '))}</div>` : ''}</div></li>`; };
-      const nutRow = (r) => [r.carb != null && `탄 ${r.carb}`, r.prot != null && `단 ${r.prot}`, r.fat != null && `지 ${r.fat}`].filter(Boolean).join(' · ');
       const rows = [0, 1, 2, 3, 4, 5, 6].map((i) => { const dt = addDays(mon, i), d = iso(dt), day = plan.days[d];
         const planned = day.items.map((it) => li(it, d));
         const extra = log.filter((e) => e.date === d && !used.has(e) && kindOf(e) !== 'other');
         const items = extra.length ? day.items.map((it, j) => (it.k === 'free' || it.k === 'rest' ? '' : planned[j])).join('') + extra.map(xli).join('') : planned.join('');
         const r = recOf[d]; const ate = r && r.kcal != null ? r : null;      // what was really eaten, under the day's target
-        const mNut = `${ate ? '목표 ' : ''}${n0(day.kcal)}kcal · 탄 ${day.carb} · 단 ${day.prot} · 지 ${day.fat}`;
-        return `<tr><td class="dcol"><span class="dw">${WD[dt.getDay()]}</span><span class="dd num">${md(dt)}</span></td><td class="tr"><ul class="plan-items pi2">${items}</ul><div class="m-nut num">${nbs(mNut)}${ate ? `<span class="m-ate">${nbs(`기록 ${n0(ate.kcal)}kcal${nutRow(ate) ? ` · ${nutRow(ate)}` : ''}`)}</span>` : ''}</div></td>
-          <td class="num d-only nut">${ate ? `<table class="nut-vs"><thead><tr><th></th><th>목표</th><th>기록</th></tr></thead><tbody>${[['kcal', day.kcal, ate.kcal], ['탄', day.carb, ate.carb], ['단', day.prot, ate.prot], ['지', day.fat, ate.fat]].map(([l, g, v]) => `<tr><th>${l}</th><td>${n0(g)}</td><td class="got">${v == null ? '–' : n0(v)}</td></tr>`).join('')}</tbody></table>`
-            : `<b>${n0(day.kcal)}</b>kcal<span>탄 ${day.carb} · 단 ${day.prot} · 지 ${day.fat}</span>`}</td></tr>`; }).join('');
+        const kc = `${n0(day.kcal)}kcal`;
+        return `<tr><td class="dcol"><span class="dw">${WD[dt.getDay()]}</span><span class="dd num">${md(dt)}</span></td><td class="tr"><ul class="plan-items pi2">${items}</ul><div class="m-nut num">${ate ? nbs(`목표 ${kc} · 기록 ${n0(ate.kcal)}kcal`) : kc}</div></td>
+          <td class="num d-only nut"><b>${n0(day.kcal)}</b>kcal${ate ? `<span class="ate">기록 <b>${n0(ate.kcal)}</b></span>` : ''}</td></tr>`; }).join('');
       return `<section class="plate plan-week${w.start === thisMon ? ' now' : ''}" id="w-${w.start}"><div class="hd"><div class="hd-t"><h3>${esc(w.label)}</h3><span class="wkno num">${wi + 1}주차</span><span class="num muted">${md(mon)}–${md(addDays(mon, 6))}</span>${w.recovery ? '<span class="tag w">회복 주</span>' : ''}${w.start === thisMon ? '<span class="tag a">이번 주</span>' : ''}</div>
         <div class="hd-r">러닝 기본 <b class="num">${w.run_km}km</b><span class="sep"> · </span>${nbs(w.run_note, ' + ')}${w.bonus_km ? `<span class="sep"> · </span><span class="nb">보너스 +${w.bonus_km}km</span>` : ''}</div></div>
         ${w.concept ? goalList(w.concept, 'concept goals') : ''}
-        <div class="scroll-x"><table class="t"><thead><tr><th class="dcol">Day</th><th>Training</th><th class="d-only nut">Nutrition</th></tr></thead><tbody>${rows}</tbody></table></div></section>`; }).join('');
+        <div class="scroll-x"><table class="t"><thead><tr><th class="dcol">Day</th><th>Training</th><th class="d-only nut">Calories</th></tr></thead><tbody>${rows}</tbody></table></div></section>`; }).join('');
     const now = document.getElementById(`w-${thisMon}`); if (now && location.hash === '#now') now.scrollIntoView();
     const jn = $('.jump a.now'); if (jn) { if (now) { const m0 = parse(thisMon), m6 = addDays(m0, 6); jn.href = `#w-${thisMon}`;
       jn.textContent = `이번 주 계획 · ${md(m0)}–${m0.getMonth() === m6.getMonth() ? m6.getDate() : md(m6)}`; } else jn.hidden = true; }      // the jump link goes to this week's own plan
