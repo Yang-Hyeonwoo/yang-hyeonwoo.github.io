@@ -1748,3 +1748,10 @@ table.days td.wdc .wd { display: inline; width: auto; min-width: 0; padding: 0; 
   table.days td.wdc { width: 2.4em; }
 }
 @media (max-width: 640px) { table.days td.wdc .wd { font-size: 0.66rem; } }
+
+/* ======== 1130h: Daily Records: sleep, weight and kcal at the size of the other figures, a touch less bold ======== */
+table.days td.sl .cellbar, table.days td.kc .cellbar { font-size: 0.74rem; font-weight: 600; }
+table.days td.bw { font-size: 0.74rem; font-weight: 600; }
+@media (max-width: 640px) {
+  table.days td.sl .cellbar, table.days td.kc .cellbar, table.days td.bw { font-size: 0.72rem; }
+}
