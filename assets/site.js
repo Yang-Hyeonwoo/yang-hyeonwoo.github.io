@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130z';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130za';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -261,7 +261,7 @@
     const nxt = plan.weeks.find((w) => w.start === iso(addDays(mon, 7))); const left = cur.plan ? Math.max(0, cur.plan - cur.y) : 0;
     const rec = plan.weeks.filter((w) => w.recovery && w.start > iso(mon)).map((w) => `${md(parse(w.start))} 주 ${Math.round(w.run_km)}km`).join(', ');
     noteEl.innerHTML = coach(`이번 주 ${cur.y.toFixed(1)} / ${cur.plan || '–'}km${cur.plan ? (left > 0.05 ? ` · ${left.toFixed(1)}km 남음` : ' · 계획 달성') : ''}${nxt ? ` · 다음 주 ${nxt.run_km}km` : ''}`, [
-      nxt && cur.plan && nxt.run_km > cur.plan * 1.3 ? '이번 주는 거리를 줄인 주 · 다음 주부터 기본 계획 거리' : '',
+      nxt && cur.plan && nxt.run_km > cur.plan * 1.3 ? '이번 주는 대회 직후라 줄인 주 · 다음 주부터 기본 계획 거리' : '',
       `그 뒤로 한 주 +2–3km · 3주 올리고 1주 줄이기${rec ? ` · 회복 주 ${rec.replace(/ 주 /g, ' ')}` : ''}`,
       '왕복 러닝은 놓쳐도 보충 없이 · 수요일 포인트 훈련은 꼭']);
   }
