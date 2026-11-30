@@ -1722,3 +1722,12 @@ table.days tr.grp th.g-wo { }
 table.days tr.grp th.g-wo::before { background: #5aa077; }
 table.days tr.grp th.gs + th.gs { box-shadow: inset 0 -1px 0 var(--line), inset 1px 0 0 #fff; }
 table.days tr.grp th:first-child { box-shadow: inset 0 -1px 0 var(--line); }
+
+/* ======== 1130e: Plan's race mark as a slim finish line; planned days on the log calendar ======== */
+.rm-race .rm-bar i { left: 0; width: 2px; height: 18px; margin-top: -9px; border-radius: 1px; background: var(--ink); box-shadow: none; }
+.rm-race .rm-bar i::after { content: ""; position: absolute; left: 2px; top: 0; width: 10px; height: 8px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+@media (max-width: 860px) { .rm-race .rm-bar i { top: 0; margin-top: 0; height: 15px; } }
+body[data-page="log"] .cal-d.planned .dn { color: var(--muted); }
+
+/* Race Records: every row keeps room for the PB mark, so all rows are as tall as a PB row */
+table.races .pbm.no { visibility: hidden; }

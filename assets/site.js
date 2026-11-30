@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130d';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130e';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -592,7 +592,7 @@
     // races, newest first; the fastest result of each event gets a PB mark
     const secsOf = (t) => t.split(':').reduce((acc, v) => acc * 60 + Number(v), 0); const best = {};
     plan.races.forEach((r) => { const v = secsOf(r.result); if (best[r.event] == null || v < best[r.event]) best[r.event] = v; });
-    $('#races').innerHTML = `<div class="scroll-x"><table class="t races"><thead><tr><th>Date</th><th>Race</th><th class="dev">Event</th><th>Result</th></tr></thead><tbody>${plan.races.map((r) => `<tr><td class="num dt">${esc(r.date)}</td><td class="rn"><b>${esc(r.name)}</b><div class="mev">${esc(r.event || '')}</div></td><td class="dev">${esc(r.event || '')}</td><td class="num res"><b>${esc(r.result)}</b>${secsOf(r.result) === best[r.event] ? '<span class="pbm">PB</span>' : ''}</td></tr>`).join('')}</tbody></table></div>`;
+    $('#races').innerHTML = `<div class="scroll-x"><table class="t races"><thead><tr><th>Date</th><th>Race</th><th class="dev">Event</th><th>Result</th></tr></thead><tbody>${plan.races.map((r) => `<tr><td class="num dt">${esc(r.date)}</td><td class="rn"><b>${esc(r.name)}</b><div class="mev">${esc(r.event || '')}</div></td><td class="dev">${esc(r.event || '')}</td><td class="num res"><b>${esc(r.result)}</b>${secsOf(r.result) === best[r.event] ? '<span class="pbm">PB</span>' : '<span class="pbm no" aria-hidden="true">PB</span>'}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
   async function planPage() {
@@ -808,13 +808,21 @@
     const ymAdd = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return iso(d).slice(0, 7); };
     const ymText = (ym) => `${ym.slice(0, 4)}년 ${+ym.slice(5)}월`;
     let curYM = TODAY.slice(0, 7);
+    let planD = null;
+    // planned sessions for a day, as calendar chips: only what no log entry has covered yet; core, rest and bonus items left out
+    const planTone = (it) => (it.k === 'commute' ? 'run' : it.k);
+    const planText = (it) => (it.k === 'hyrox' ? it.t.replace('Hyrox Training · ', 'Hyrox ') : it.k === 'weights' ? 'Upper' : it.t.replace('체육관 왕복 러닝', '왕복 러닝'));
+    const planChips = (ds) => { const day = planD && planD.days[ds]; if (!day || ds < TODAY) return '';
+      return day.items.filter((it) => ['hyrox', 'run', 'commute', 'weights'].includes(it.k) && !it.opt && !doneEntry(it, ds, log) && (filter === 'all' || filter === planTone(it)))
+        .map((it) => `<span class="p k-${planTone(it)} plan" title="계획 · ${esc(it.t)}">${it.k === 'weights' ? DUMB : ''}<span class="lf">${esc(planText(it))}</span><span class="ls">${SHORTK[planTone(it)]}</span></span>`).join(''); };
     // one day of the calendar: number, a chip per session (in the order they were done), a Cycle chip on a biked class day,
     // the start of Hyrox training and the end of the weight year, and that day's sleep and kcal together at the foot
     const dayCell = (dt, by, adj) => { if (adj) return '<span class="cal-d adj"></span>'; const ds = iso(dt); const es = by[ds] || []; const wd = dt.getDay(); const r = dayRec[ds] || {}; const sl = mins(r.sleep);
       const cyc = cycled(ds, log.filter((e) => e.date === ds)) && (filter === 'all' || filter === 'cycle');
-      const cls = ['cal-d', ds === TODAY && 'today', ds > TODAY && 'future', (es.length || cyc) && 'has', wd === 6 && 'sat', wd === 0 && 'sun'].filter(Boolean).join(' '); const mark = '';
+      const cls = ['cal-d', ds === TODAY && 'today', ds > TODAY && 'future', (es.length || cyc) && 'has', !es.length && planD && planChips(ds) && 'planned', wd === 6 && 'sat', wd === 0 && 'sun'].filter(Boolean).join(' '); const mark = '';
       const meta = sl != null || r.kcal != null ? `<span class="cal-m num">${sl != null ? `<span class="sl${sl < 360 ? ' low' : ''}" title="수면 ${esc(r.sleep)}">${MOON}${esc(r.sleep)}</span>` : ''}${r.kcal != null ? `<span class="kc" title="섭취 ${n0(r.kcal)}kcal">${FORK}${n0(r.kcal)}</span>` : ''}</span>` : '';
-      const chips = es.map(tag).join('') + (cyc ? `<span class="p k-cycle" title="체육관까지 자전거 왕복">${BIKE}<span class="lf">Cycle ${CYCLE_KM}km</span><span class="ls">라이딩</span></span>` : '');
+      const pc = planChips(ds);
+      const chips = es.map(tag).join('') + pc + (cyc ? `<span class="p k-cycle" title="체육관까지 자전거 왕복">${BIKE}<span class="lf">Cycle ${CYCLE_KM}km</span><span class="ls">라이딩</span></span>` : '');
       const inner = `<span class="cal-top"><span class="dn num">${dt.getDate()}</span></span>${mark}<span class="cal-ps">${chips}</span>${meta}`;
       return !adj && es.length ? `<a class="${cls}" href="#d-${ds}" data-day="${ds}">${inner}</a>` : `<span class="${cls}">${inner}</span>`; };
     // the month's numbers: days trained, days (and for runs times and kilometres) per kind, average sleep and food
@@ -842,7 +850,7 @@
         <div class="cal-lg">${['hyrox', 'run', 'weights'].map((k) => `<span class="k-${k}"><i></i>${NAMES[k]}</span>`).join('')}<span class="k-cycle"><i></i>Cycle</span><span class="m">${MOON}수면 · ${FORK}섭취 kcal</span></div></div>
         ${notes.length ? `<p class="cal-note">${notes.join('<br>')}</p>` : ''}</div>`; };
     const minYM = () => (log.length ? log.reduce((m, e) => (e.date < m ? e.date : m), TODAY).slice(0, 7) : TODAY.slice(0, 7));
-    const maxYM = () => log.reduce((m, e) => (e.date > m ? e.date : m), TODAY).slice(0, 7);
+    const maxYM = () => [log.reduce((m, e) => (e.date > m ? e.date : m), TODAY), ...(planD ? Object.keys(planD.days) : [])].reduce((m, d) => (d > m ? d : m)).slice(0, 7);
     const render = () => { const ws = words();
       const rows = log.filter((e) => e.session !== 'Core' && (filter === 'all' || kindOf(e) === filter) && (!ws.length || hit(hay(e), ws))).sort((a2, b2) => (a2.date < b2.date ? 1 : a2.date > b2.date ? -1 : 0));
       let out = '';
@@ -854,7 +862,7 @@
         const inM = rows.filter((e) => e.date.slice(0, 7) === curYM);
         out = cal(curYM, rows) + `<div class="plate chart-card run-wk"><h3>Weekly Mileage <span class="muted" style="font-weight:500">· Last 12 weeks</span></h3><div class="now num" id="nowR"></div><div class="chart" id="chR"></div>
           <p class="note coach" id="noteR"></p></div>` + (inM.length ? `<section class="mo-log" id="moLog"><h3 class="mo-log-h">${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+curYM.slice(5) - 1]} Training Log</h3><div class="mo-b">${days(inM, ws)}</div></section>`
-          : `<p class="note" style="margin-top:16px">${+curYM.slice(5)}월에는 적힌 운동 기록이 없어요.</p>`);
+          : `<p class="note" style="margin-top:16px">${curYM > TODAY.slice(0, 7) ? `${+curYM.slice(5)}월은 아직 기록 전이에요. 달력의 테두리 칸이 계획이에요.` : `${+curYM.slice(5)}월에는 적힌 운동 기록이 없어요.`}</p>`);
       }
       list.innerHTML = out;
       if (!ws.length) planP.then((pl) => { const n = $('#nowR'), c = $('#chR'); if (pl && n && c) runWeeks(n, c, pl, log.filter((e) => !ahead(e)), $('#noteR')); });
@@ -870,6 +878,7 @@
       list.addEventListener('touchend', (ev) => { if (x0 == null) return; const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0; x0 = null;
         if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1); }, { passive: true }); }
     render();
+    planP.then((pl) => { if (pl && !planD) { planD = pl; if (!words().length) render(); } });
     document.querySelectorAll('#logFilter button').forEach((b) => { b.onclick = () => { filter = b.dataset.f; document.querySelectorAll('#logFilter button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); render(); }; });
     let timer; search.oninput = () => { clearTimeout(timer); timer = setTimeout(() => { query = search.value.trim(); render(); }, 150); };
     if (!canWrite()) { $('#logNew').hidden = true; const lt = $('.log-top'); if (lt) lt.style.display = 'none'; }
