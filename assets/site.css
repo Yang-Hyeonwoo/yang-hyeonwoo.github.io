@@ -1771,3 +1771,64 @@ table.races td.res { position: relative; }
 table.races td.res b { display: inline-block; line-height: 1.2; }
 table.races .pbm { position: absolute; left: 0; right: 0; top: calc(50% + 0.75em); margin: 0; text-align: center; }
 @media (max-width: 640px) { table.races td { height: 64px; } }
+
+/* ======== 1130l: Home opens with the year in seasons; the countdown moved to Hyrox Plan ======== */
+.plan-top { padding-top: 4px; }
+.plan-top + .sec { padding-top: 28px; }
+.seasons { background: var(--ink); color: #fff; border-radius: var(--r-xl); padding: 26px 32px 28px; }
+.seasons .sb-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; }
+.seasons .sb-eye { font-family: var(--display); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+.seasons .sb-yr { font-size: 0.78rem; color: rgba(255, 255, 255, 0.55); letter-spacing: 0.04em; }
+/* the line: two seasons, today, race day */
+.seasons .sb-line { position: relative; height: 4px; margin: 0 0 34px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); }
+.seasons .sb-seg { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.seasons .sb-seg.w { background: rgba(255, 255, 255, 0.42); }
+.seasons .sb-seg.h { background: #7ea3ff; margin-left: 3px; }
+.seasons .sb-now { position: absolute; top: -7px; width: 2px; height: 18px; margin-left: -1px; background: #fff; border-radius: 1px; }
+.seasons .sb-now span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+.seasons .sb-end { position: absolute; right: 0; top: -5px; width: 2px; height: 14px; background: #7ea3ff; border-radius: 1px; }
+.seasons .sb-ms { position: absolute; left: 0; right: 0; top: 12px; height: 0; }
+.seasons .sb-m { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.seasons .sb-m b { font-size: 0.62rem; font-weight: 500; color: rgba(255, 255, 255, 0.45); }
+.seasons .sb-m em { font-style: normal; font-size: 0.56rem; color: rgba(255, 255, 255, 0.35); letter-spacing: 0.04em; }
+.seasons .sb-m.y b { color: rgba(255, 255, 255, 0.8); font-weight: 600; }
+.seasons .sb-m:first-child { transform: none; align-items: flex-start; }
+/* the two seasons under the line: each starts under its own part of the line */
+.seasons .sb-cols { display: grid; grid-template-columns: var(--split) minmax(0, 1fr); margin-top: 10px; }
+.seasons .sb-s { min-width: 0; padding-right: 28px; }
+.seasons .sb-s.h { padding: 0 0 0 16px; border-left: 1px solid rgba(255, 255, 255, 0.14); }
+.seasons .sb-k { display: flex; align-items: baseline; gap: 8px; font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; }
+.seasons .sb-k span { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.45); }
+.seasons .sb-s.h .sb-k span { color: #7ea3ff; }
+.seasons .sb-d { margin-top: 3px; font-size: 0.74rem; color: rgba(255, 255, 255, 0.55); }
+.seasons .sb-a { margin: 12px 0 0; font-size: 0.9rem; font-weight: 600; color: #fff; word-break: keep-all; }
+.seasons .sb-h { margin: 3px 0 0; font-size: 0.78rem; line-height: 1.55; color: rgba(255, 255, 255, 0.62); word-break: keep-all; }
+.seasons .sb-n { margin: 12px 0 0; font-size: 0.76rem; color: rgba(255, 255, 255, 0.62); line-height: 1.6; }
+.seasons .sb-n b { font-weight: 600; color: #fff; }
+.seasons .sb-n .sep { margin: 0 8px; color: rgba(255, 255, 255, 0.3); }
+@media (max-width: 860px) {
+  .seasons .sb-cols { grid-template-columns: 1fr; row-gap: 18px; }
+  .seasons .sb-s { padding-right: 0; }
+  .seasons .sb-s.h { padding: 18px 0 0; border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+}
+@media (max-width: 640px) {
+  .seasons { padding: 18px 18px 20px; }
+  .seasons .sb-top { margin-bottom: 20px; }
+  .seasons .sb-eye { font-size: 1.25rem; }
+  .seasons .sb-line { margin-bottom: 32px; }
+  .seasons .sb-m:not(.y):nth-child(even) b { visibility: hidden; }
+  .seasons .sb-k { font-size: 0.94rem; }
+  .seasons .sb-a { margin-top: 8px; font-size: 0.84rem; }
+  .seasons .sb-h { font-size: 0.74rem; }
+  .seasons .sb-n { margin-top: 8px; font-size: 0.72rem; }
+  .seasons .sb-n .sep { margin: 0 6px; }
+}
+.seasons .sb-line { margin-bottom: 52px; }
+.seasons .sb-cols { margin-top: 0; }
+@media (max-width: 640px) { .seasons .sb-line { margin-bottom: 46px; } }
+
+/* ======== 1130m: Race Records: a PB is marked with a soft highlighter stroke instead of a "PB" tag ======== */
+table.races td.res b.pb-hl, .races-key .pb-hl { padding: 0 3px; background: linear-gradient(transparent 52%, rgba(255, 213, 0, 0.42) 52%, rgba(255, 213, 0, 0.42) 92%, transparent 92%); border-radius: 1px; }
+.races .sr, .plate .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.races-key { margin: 12px 0 0; text-align: right; font-size: 0.72rem; color: var(--muted); }
+.races-key .pb-hl { margin-right: 6px; color: var(--ink); font-weight: 600; }
