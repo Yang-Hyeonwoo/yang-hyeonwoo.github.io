@@ -1495,7 +1495,11 @@
   "session": "Functional Training",
   "format": "Interval",
   "minutes": 22,
-  "planned": true,
-  "workout": "4 sets · 4 min on / 2 min off\n#1 Max M Machine\n#2 Max UB KB Complex\n  4 KB Swing\n  3 KB Squat\n  2 KB Thruster\n  1 Burpee over the KB"
+  "workout": "4 sets · 4 min on / 2 min off\n#1 Max M Machine\n#2 Max UB KB Complex\n  4 KB Swing\n  3 KB Squat\n  2 KB Thruster\n  1 Burpee over the KB",
+  "avg_hr": 155,
+  "max_hr": 189,
+  "garmin": [
+   "25243152750"
+  ]
  }
 ]
