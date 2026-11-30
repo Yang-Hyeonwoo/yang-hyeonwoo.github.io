@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130y';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130z';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -864,8 +864,12 @@
     const planTone = (it) => (it.k === 'commute' ? 'run' : it.k);
     const planText = (it) => (it.k === 'hyrox' ? it.t.replace('Hyrox Training · ', 'Hyrox ') : it.k === 'weights' ? 'Upper' : it.t.replace('체육관 왕복 러닝', '왕복 러닝'));
     const planChips = (ds) => { const day = planD && planD.days[ds]; if (!day || ds < TODAY) return '';
-      return day.items.filter((it) => ['hyrox', 'run', 'commute', 'weights'].includes(it.k) && !it.opt && !doneEntry(it, ds, log) && (filter === 'all' || filter === planTone(it)))
-        .map((it) => `<span class="p k-${planTone(it)} plan" title="계획 · ${esc(it.t)}">${it.k === 'weights' ? DUMB : ''}<span class="lf">${esc(planText(it))}</span><span class="ls">${SHORTK[planTone(it)]}</span></span>`).join(''); };
+      const chips = day.items.filter((it) => ['hyrox', 'run', 'commute', 'weights'].includes(it.k) && !it.opt && !doneEntry(it, ds, log) && (filter === 'all' || filter === planTone(it)))
+        .map((it) => `<span class="p k-${planTone(it)} plan" title="계획 · ${esc(it.t)}">${it.k === 'weights' ? DUMB : ''}<span class="lf">${esc(planText(it))}</span><span class="ls">${SHORTK[planTone(it)]}</span></span>`).join('');
+      // a class day with no run planned: the trip to the gym and back is by bike (shown until the day itself says so)
+      const es = log.filter((e) => e.date === ds && !e.deleted);
+      const bike = ds >= CYCLE_FROM && day.items.some((it) => it.k === 'hyrox') && !day.items.some((it) => (it.k === 'commute' || it.k === 'run') && !it.opt) && !es.some(isRun) && !cycled(ds, es) && (filter === 'all' || filter === 'cycle');
+      return chips + (bike ? `<span class="p k-cycle plan" title="계획 · 체육관까지 자전거 왕복"><span class="lf">Cycle ${CYCLE_KM}km</span><span class="ls">라이딩</span></span>` : ''); };
     // one day of the calendar: number, a chip per session (in the order they were done), a Cycle chip on a biked class day,
     // the start of Hyrox training and the end of the weight year, and that day's sleep and kcal together at the foot
     const dayCell = (dt, by, adj) => { if (adj) return '<span class="cal-d adj"></span>'; const ds = iso(dt); const es = by[ds] || []; const wd = dt.getDay(); const r = dayRec[ds] || {}; const sl = mins(r.sleep);
