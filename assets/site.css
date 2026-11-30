@@ -1729,9 +1729,6 @@ table.days tr.grp th:first-child { box-shadow: inset 0 -1px 0 var(--line); }
 @media (max-width: 860px) { .rm-race .rm-bar i { top: 0; margin-top: 0; height: 15px; } }
 body[data-page="log"] .cal-d.planned .dn { color: var(--muted); }
 
-/* Race Records: every row keeps room for the PB mark, so all rows are as tall as a PB row */
-table.races .pbm.no { visibility: hidden; }
-
 /* ======== 1130f: group heads back in the page's sans: small, dark, title case, a dot and one hairline ======== */
 table.days tr.grp th, table.days tr.grp th.g-sl, table.days tr.grp th.g-nu, table.days tr.grp th.g-wo {
   font-family: inherit; font-style: normal; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em; color: var(--ink); padding: 14px 6px 9px; }
@@ -1767,3 +1764,10 @@ table.days td.bw { font-size: 0.74rem; font-weight: 600; }
 .plan-week tr.hol td.dcol .dw, .plan-week tr.hol td.dcol .dd { color: #c62828; }
 .plan-week td.dcol .dh { display: block; margin-top: 3px; font-size: 0.64rem; font-weight: 600; line-height: 1.25; color: #c62828; white-space: normal; word-break: keep-all; }
 @media (max-width: 640px) { .plan-week td.dcol .dh { font-size: 0.58rem; } }
+
+/* ======== 1130k: Race Records: one row height, every cell centred both ways; the PB mark hangs under the time without moving it ======== */
+table.races td { height: 58px; vertical-align: middle; text-align: center; }
+table.races td.res { position: relative; }
+table.races td.res b { display: inline-block; line-height: 1.2; }
+table.races .pbm { position: absolute; left: 0; right: 0; top: calc(50% + 0.75em); margin: 0; text-align: center; }
+@media (max-width: 640px) { table.races td { height: 64px; } }

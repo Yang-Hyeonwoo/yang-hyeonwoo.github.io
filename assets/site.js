@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130j';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130k';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -601,7 +601,7 @@
     // races, newest first; the fastest result of each event gets a PB mark
     const secsOf = (t) => t.split(':').reduce((acc, v) => acc * 60 + Number(v), 0); const best = {};
     plan.races.forEach((r) => { const v = secsOf(r.result); if (best[r.event] == null || v < best[r.event]) best[r.event] = v; });
-    $('#races').innerHTML = `<div class="scroll-x"><table class="t races"><thead><tr><th>Date</th><th>Race</th><th class="dev">Event</th><th>Result</th></tr></thead><tbody>${plan.races.map((r) => `<tr><td class="num dt">${esc(r.date)}</td><td class="rn"><b>${esc(r.name)}</b><div class="mev">${esc(r.event || '')}</div></td><td class="dev">${esc(r.event || '')}</td><td class="num res"><b>${esc(r.result)}</b>${secsOf(r.result) === best[r.event] ? '<span class="pbm">PB</span>' : '<span class="pbm no" aria-hidden="true">PB</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+    $('#races').innerHTML = `<div class="scroll-x"><table class="t races"><thead><tr><th>Date</th><th>Race</th><th class="dev">Event</th><th>Result</th></tr></thead><tbody>${plan.races.map((r) => `<tr><td class="num dt">${esc(r.date)}</td><td class="rn"><b>${esc(r.name)}</b><div class="mev">${esc(r.event || '')}</div></td><td class="dev">${esc(r.event || '')}</td><td class="num res"><b>${esc(r.result)}</b>${secsOf(r.result) === best[r.event] ? '<span class="pbm">PB</span>' : ''}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
   async function planPage() {
