@@ -1691,3 +1691,19 @@ ul.sg .s { font-size: 0.72rem; line-height: 1.55; }
 #today .td-i.tr .v { flex-wrap: nowrap; align-items: flex-start; }
 #today .td-i.tr .vt { min-width: 0; }
 #today .td-i.tr .act { margin-top: 0.12em; }
+
+/* ======== 1130a: Plan weeks show what was really done and eaten ======== */
+ul.pi2 .pa { margin-top: 3px; font-size: 0.8em; line-height: 1.55; color: var(--text); word-break: keep-all; }
+ul.pi2 .pa em { margin-right: 6px; font-style: normal; font-weight: 600; color: #1f8a55; }
+ul.pi2 li.x .pt b { font-weight: 600; }
+/* a day already eaten: target and record side by side, kcal first */
+.plan-week th.nut, .plan-week td.nut { width: 9.5rem; }
+.plan-week table.nut-vs { width: auto; margin: 0 auto; border-collapse: collapse; font-size: 0.74rem; line-height: 1.5; }
+.plan-week table.nut-vs th, .plan-week table.nut-vs td { padding: 0 0 0 10px; border: 0; background: none; text-align: right; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.plan-week table.nut-vs th:first-child { padding-left: 0; text-align: left; }
+.plan-week table.nut-vs thead th { padding-bottom: 2px; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.02em; }
+.plan-week table.nut-vs thead th:last-child { color: #1f8a55; }
+.plan-week table.nut-vs td.got { color: var(--ink); }
+.plan-week table.nut-vs tbody tr:first-child td { font-size: 0.86rem; font-weight: 600; color: var(--ink); }
+.plan-week table.nut-vs tbody tr:first-child td:not(.got) { color: var(--text); font-weight: 500; }
+.plan-week .m-nut .m-ate { display: block; margin-top: 1px; color: var(--text); }

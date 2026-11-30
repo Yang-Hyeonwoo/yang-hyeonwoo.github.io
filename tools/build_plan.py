@@ -30,7 +30,7 @@ STRIDES = "200m 빠르게 4번"
 STRIDE_HOW = "200m는 44–46초 · 전력 아님 · 사이는 걸어서 회복"
 WEEKS = {
     D(2026, 11, 23): ([3], [], "조깅 8km + " + STRIDES, "심박 150 이하 · " + STRIDE_HOW + " · 총 10km", False),
-    D(2026, 11, 30): ([0, 3], [], "5km 기록 측정", "트랙 12.5바퀴 · 앞뒤 조깅 2km씩 · 총 9km · 이 기록으로 모든 페이스를 다시 맞춰요", False),
+    D(2026, 11, 30): ([3], [], "5km 기록 측정", "트랙 12.5바퀴 · 앞뒤 조깅 2km씩 · 총 9km · 이 기록으로 모든 페이스를 다시 맞춰요 · 발바닥이나 종아리가 아프면 측정은 다음 주로", False),
     D(2026, 12, 7): ([0, 3], [], "4:35 5km 지속주", "앞뒤 조깅 2km씩 · 총 9km · 페이스는 5km 기록으로 확정", False),
     D(2026, 12, 14): ([0, 3], [1], "4:35 6km 지속주 + " + STRIDES, "앞 조깅 2km · 뒤 조깅 1km · 총 11km", False),
     D(2026, 12, 21): ([0], [], "조깅 5km + " + STRIDES, "회복 주 · 가볍게 · 총 7km", True),
@@ -54,7 +54,7 @@ PACES = [
 # What each week is for, in one line (shown beside the week's name).
 CONCEPT = {
     D(2026, 11, 23): "고강도 Hyrox Training 적응 · 러닝 마일리지 다시 쌓기 시작 · 체육관 왕복 러닝 첫 시도",
-    D(2026, 11, 30): "5km 기록 측정으로 기준 페이스 잡기 · 왕복 러닝 주 2회 자리 잡기 · 주말 조깅 6km 시작",
+    D(2026, 11, 30): "월·화 러닝 쉬고 발바닥·종아리 회복 · 수요일 5km 기록 측정에 집중 · 주말 조깅 6km 시작",
     D(2026, 12, 7): "역치 지속주 시작 (4:35 5km) · 프로 무게에 익숙해지기 · 주말 조깅 8km로 늘리기",
     D(2026, 12, 14): "지속주 6km로 늘리기 · 화요일 왕복 러닝 보너스 시작 · 주 35km 넘기기",
     D(2026, 12, 21): "회복 주 · 러닝 거리 절반으로 줄이기 · 연말 컨디션 지키기",
@@ -70,6 +70,10 @@ COMMUTE_KM = COMMUTE_OUT + COMMUTE_BACK
 km = lambda x: "%g" % round(x, 1)
 FIRST_DAY = D(2026, 11, 23)                      # the first Hyrox Training: week 1 starts here
 NO_CORE = {D(2026, 11, 23), D(2026, 11, 24)}     # days the hanging leg raises were not part of the session
+# Days off running with Hyrox Training kept (the user, 2026-11-30: early plantar fasciitis signs and a left calf close to
+# cramping after the mileage jump of 11/25-11/29; rest Mon-Tue and save the legs for Wednesday's 5 km test).
+RUN_REST = {D(2026, 11, 30): "발바닥 족저근막 전조 · 왼쪽 종아리 회복 · 체육관은 자전거로",
+            D(2026, 12, 1): "발바닥·종아리 회복 · 수요일 5km 기록 측정 준비"}
 
 days, weeks = {}, []
 for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.items()):
@@ -91,7 +95,9 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
             if d == FIRST_DAY:
                 items[-1]["first"] = True
             kcal, carb = 2300, 270
-            if wd in commute:
+            if d in RUN_REST:
+                items.append({"k": "rest", "t": "러닝 쉬기", "d": RUN_REST[d]})
+            elif wd in commute:
                 items.append({"k": "commute", "t": "체육관 왕복 러닝 %skm" % km(COMMUTE_KM), "d": "갈 때 %skm · 올 때 %skm · 심박 150 이하" % (km(COMMUTE_OUT), km(COMMUTE_BACK)) + (" · 끝에 " + STRIDES if wd == 0 else "")})
                 kcal, carb = 2500, 320
             elif wd in bonus:
@@ -113,7 +119,7 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
         days[d.isoformat()] = {"week": label, "items": items, "kcal": kcal, "carb": carb, "prot": 155, "fat": 65}
 
 plan = {
-    "updated": "2026-11-27",
+    "updated": "2026-11-30",
     "race": {"name": "HYROX Incheon", "division": "Pro Single", "date": "2027-05-14",      # Pro Single is on Friday (the user, 2026-11-28)
              "date_note": "5/14 Fri · Pro Single 출전"},
     "goals": [
