@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130o';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130p';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -635,8 +635,7 @@
     // races, newest first; the fastest result of each event gets a PB mark
     const secsOf = (t) => t.split(':').reduce((acc, v) => acc * 60 + Number(v), 0); const best = {};
     plan.races.forEach((r) => { const v = secsOf(r.result); if (best[r.event] == null || v < best[r.event]) best[r.event] = v; });
-    $('#races').innerHTML = `<div class="scroll-x"><table class="t races"><thead><tr><th>Date</th><th>Race</th><th class="dev">Event</th><th>Result</th></tr></thead><tbody>${plan.races.map((r) => `<tr><td class="num dt">${esc(r.date)}</td><td class="rn"><b>${esc(r.name)}</b><div class="mev">${esc(r.event || '')}</div></td><td class="dev">${esc(r.event || '')}</td><td class="num res">${secsOf(r.result) === best[r.event] ? `<b class="pb-hl" title="개인 최고 기록 (PB)">${esc(r.result)}<span class="sr">PB</span></b>` : `<b>${esc(r.result)}</b>`}</td></tr>`).join('')}</tbody></table></div>
-      <p class="note races-key"><span class="pb-hl">형광펜</span> 종목별 개인 최고 기록 (PB)</p>`;
+    $('#races').innerHTML = `<div class="scroll-x"><table class="t races"><thead><tr><th>Date</th><th>Race</th><th class="dev">Event</th><th>Result</th></tr></thead><tbody>${plan.races.map((r) => `<tr><td class="num dt">${esc(r.date)}</td><td class="rn"><b>${esc(r.name)}</b><div class="mev">${esc(r.event || '')}</div></td><td class="dev">${esc(r.event || '')}</td><td class="num res">${secsOf(r.result) === best[r.event] ? `<b class="pb-hl" title="개인 최고 기록 (PB)">${esc(r.result)}<span class="sr">PB</span></b>` : `<b>${esc(r.result)}</b>`}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
   async function planPage() {

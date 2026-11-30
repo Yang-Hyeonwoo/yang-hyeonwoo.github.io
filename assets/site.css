@@ -1884,3 +1884,6 @@ body[data-page="log"] .cal-d .p.plan svg { display: none; }
   .seasons .ph b { font-size: 0.7rem; }
 }
 @media (max-width: 640px) { .seasons .ss { flex: 0 0 auto !important; width: 100%; } .seasons .ss-race { font-size: 0.66rem; } }
+
+/* Race Records: a fuller highlighter stroke, covering most of the figures */
+table.races td.res b.pb-hl { padding: 1px 4px; background: linear-gradient(transparent 22%, rgba(255, 213, 0, 0.4) 22%, rgba(255, 213, 0, 0.4) 96%, transparent 96%); }
