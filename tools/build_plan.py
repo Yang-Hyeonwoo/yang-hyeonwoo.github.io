@@ -134,7 +134,7 @@ plan = {
              "date_note": "5/14 Fri · Pro Single 출전"},
     "goals": [
         {"label": "Hyrox Pro Single", "value": "1:15:00", "sub": "2027.05.14 · HYROX Incheon"},
-        {"label": "10km", "value": "Sub 39", "sub": "3월 대회"},
+        {"label": "10km", "value": "37:59–38:15", "sub": "3월 대회"},
         {"label": "Body", "value": "67–68kg", "sub": "체지방 10–12% · 2월 말까지"},
     ],
     "roadmap": [
