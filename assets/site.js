@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1130zs';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1130zt';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -459,7 +459,7 @@
       : `<div class="td-i got"><span class="l">${l}</span><span class="v num">${n0(got)}<small>${unit}</small></span><i class="td-bar${got > g * 1.08 ? ' over' : ''}" aria-hidden="true"><s style="width:${Math.min(100, got / g * 100).toFixed(1)}%"></s></i><span class="s num">목표 ${n0(g)}${unit}</span></div>`);
     const slept = mins(rec.sleep);
     const grp = (k, body, w) => `<div class="td-row"><div class="td-k">${k}${w || ''}</div><div class="td-v">${body}</div></div>`;
-    return `<div class="td-head">${day ? `<span class="td-wk num">${esc(day.week)} · ${md(monday(NOW))}–${md(addDays(monday(NOW), 6))}</span>` : ''}<h3 class="date">${NOW.getMonth() + 1}월 ${NOW.getDate()}일 <em>${KO[NOW.getDay()]}요일</em></h3></div>
+    return `<div class="td-head"><h3 class="date">${NOW.getMonth() + 1}월 ${NOW.getDate()}일 <em>${KO[NOW.getDay()]}요일</em></h3></div>
       <div class="td">
         ${grp('Training', items + (past ? `<div class="today td-past">${past}</div>` : ''), pen('log.html#new', '운동 기록'))}
         ${day ? grp('Nutrition', `<div class="td-stats n4">${goal('Calories', rec.kcal, day.kcal, 'kcal')}${goal('Carbs', rec.carb, day.carb, 'g')}${goal('Protein', rec.prot, day.prot, 'g')}${goal('Fat', rec.fat, day.fat, 'g')}</div>`, pen('records.html#new', '식단 · 체중 기록')) : ''}
