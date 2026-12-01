@@ -7,7 +7,7 @@
   const PAGE = document.body.dataset.page || '';
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1201c';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1201d';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -185,6 +185,7 @@
     const next = item.wk ? iso(addDays(parse(date), 1)) : '';      // the weekend run may be done on Sunday instead
     const es = log.filter((e) => e.date === date || e.date === next);
     if (item.k === 'hyrox') return es.find((e) => HYROX.includes(e.session));
+    if (item.k === 'cycle') return es.find((e) => HYROX.includes(e.session));      // biked to the class: done with the class
     if (item.k === 'run' || item.k === 'commute') return es.find(isRun);
     if (item.k === 'weights') return es.find((e) => e.session === 'Weight Training');
     if (item.k === 'core') return es.find((e) => e.session === 'Core' || /hanging|행잉|레이즈|toes/i.test(`${e.workout || ''} ${e.notes || ''} ${e.result || ''}`));
@@ -200,7 +201,7 @@
     2027: '01-01 신정|02-06 설날|02-07 설날|02-08 설날|02-09 대체공휴일|03-01 삼일절|05-01 노동절|05-03 대체공휴일|05-05 어린이날|05-13 부처님오신날|06-06 현충일|07-17 제헌절|07-19 대체공휴일|08-15 광복절|08-16 대체공휴일|09-14 추석|09-15 추석|09-16 추석|10-03 개천절|10-04 대체공휴일|10-09 한글날|10-11 대체공휴일|12-25 성탄절|12-27 대체공휴일',
   }).flatMap(([y, t]) => t.split('|').map((x) => [`${y}-${x.slice(0, 5)}`, x.slice(6)])));
   const holiday = (ds) => KR_HOL[ds] || '';
-  const KIND = { hyrox: 'Hyrox', commute: 'Run', run: 'Run', weights: 'Weight', core: 'Core', rest: 'Rest', free: 'Free' };
+  const KIND = { hyrox: 'Hyrox', cycle: 'Cycle', commute: 'Run', run: 'Run', weights: 'Weight', core: 'Core', rest: 'Rest', free: 'Free' };
   const doneChip = '<span class="chip g">완료</span>';
   const PEN_BTN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   const ICON_PEN = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';

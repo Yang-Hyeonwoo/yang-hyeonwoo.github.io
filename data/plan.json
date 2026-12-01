@@ -213,6 +213,11 @@
      "d": "17:50 · RPE 8–9",
      "key": false,
      "first": true
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2300,
@@ -228,6 +233,11 @@
      "t": "Hyrox Training · Double",
      "d": "17:50 · RPE 8 · 한두 개 여유",
      "key": false
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2300,
@@ -283,6 +293,11 @@
      "t": "Hyrox Training · Single",
      "d": "17:50 · 전력",
      "key": true
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2300,
@@ -330,6 +345,11 @@
      "key": false
     },
     {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
+    },
+    {
      "k": "rest",
      "t": "러닝 쉬기",
      "d": "발바닥 족저근막 전조 · 왼쪽 종아리 회복 · 체육관은 자전거로"
@@ -348,6 +368,11 @@
      "t": "Hyrox Training · Double",
      "d": "17:50 · RPE 8 · 한두 개 여유",
      "key": false
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     },
     {
      "k": "rest",
@@ -408,6 +433,11 @@
      "t": "Hyrox Training · Single",
      "d": "17:50 · 전력",
      "key": true
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2300,
@@ -473,6 +503,11 @@
      "t": "Hyrox Training · Double",
      "d": "17:50 · RPE 8 · 한두 개 여유",
      "key": false
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2300,
@@ -653,6 +688,11 @@
      "t": "Hyrox Training · Single",
      "d": "17:50 · 전력",
      "key": true
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2300,
@@ -718,6 +758,11 @@
      "t": "Hyrox Training · Double",
      "d": "17:50 · RPE 8 · 한두 개 여유",
      "key": false
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2300,
@@ -753,6 +798,11 @@
      "t": "Hyrox Training · Interval / Strength",
      "d": "17:50 · RPE 8–9",
      "key": false
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2500,
@@ -1018,6 +1068,11 @@
      "t": "Hyrox Training · Single",
      "d": "17:50 · 전력",
      "key": true
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2300,
@@ -1144,6 +1199,11 @@
      "t": "Hyrox Training · Single",
      "d": "17:50 · 전력",
      "key": true
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2300,
@@ -1270,6 +1330,11 @@
      "t": "Hyrox Training · Single",
      "d": "17:50 · 전력",
      "key": true
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2300,
@@ -1335,6 +1400,11 @@
      "t": "Hyrox Training · Double",
      "d": "17:50 · RPE 8 · 한두 개 여유",
      "key": false
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2300,
@@ -1390,6 +1460,11 @@
      "t": "Hyrox Training · Single",
      "d": "17:50 · 전력",
      "key": true
+    },
+    {
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
    "kcal": 2300,

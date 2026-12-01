@@ -2137,3 +2137,7 @@ table.days.fold tr.month-row:focus-visible { outline: 2px solid var(--accent); o
 
 /* ======== 1201b: By Phase. More room between the phases and the notes under them ======== */
 ul.goals.kc-foot { margin-top: 26px; }
+
+/* ======== 1201d: Hyrox Plan. A biked class day carries a Cycle item, in the calendar's cycle grey ======== */
+.plan-items li.k-cycle::marker { color: #536578; }
+i.dot.k-cycle { --kc: #536578; }
