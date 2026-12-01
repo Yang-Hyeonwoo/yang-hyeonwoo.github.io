@@ -2126,3 +2126,11 @@ table.days.fold tr.month-row:focus-visible { outline: 2px solid var(--accent); o
 /* ======== 1130zs: This Week's week line starts where Today's does, in the same weight ======== */
 .sec-head .side#weekSide { padding-left: 24px; font-weight: 500; letter-spacing: 0; }
 @media (max-width: 640px) { .sec-head .side#weekSide { padding-left: 18px; } }
+
+/* ======== 1130zu: Hyrox Plan weeks. The name takes a fixed width and the week badge a fixed size, so badge and dates stand in one column ======== */
+.plan-week .hd-t h3 { min-width: 5.85em; }
+.plan-week .wkno { box-sizing: border-box; min-width: 4.6em; text-align: center; }
+@media (max-width: 640px) {
+  .plan-week .hd-t { column-gap: 7px; }
+  .plan-week .wkno { padding: 1px 5px; min-width: 4em; }
+}
