@@ -32,19 +32,20 @@ STRIDE_HOW = "200m는 44–46초 · 전력 아님 · 사이는 걸어서 회복"
 WEEKS = {
     D(2026, 11, 23): ([3], [], "조깅 8km + " + STRIDES, "심박 150 이하 · " + STRIDE_HOW + " · 총 10km", False),
     D(2026, 11, 30): ([3], [], "5km 기록 측정", "트랙 12.5바퀴 · 앞뒤 조깅 2km씩 · 총 9km · 이 기록으로 모든 페이스를 다시 맞춰요 · 발바닥이나 종아리가 아프면 측정은 다음 주로", False),
-    D(2026, 12, 7): ([0, 3], [], "5km 지속주", "앞뒤 조깅 2km씩 · 총 9km", False),
-    D(2026, 12, 14): ([0, 3], [1], "6km 지속주 + " + STRIDES, "앞 조깅 2km · 뒤 조깅 1km · 총 11km", False),
+    D(2026, 12, 7): ([0, 3], [], "5km 지속주", "역치 페이스 · 앞뒤 조깅 2km씩 · 총 9km", False),
+    D(2026, 12, 14): ([0, 3], [1], "1000/400 × 4", "5km 기록 페이스로 빠르게 총 4km · 회복은 400m 조깅 · 앞뒤 조깅 2km씩 · 총 9.2km", False),
     D(2026, 12, 21): ([0], [], "조깅 5km + " + STRIDES, "회복 주 · 가볍게 · 총 7km", True),
-    D(2026, 12, 28): ([0, 3], [1], "7km 지속주", "앞뒤 조깅 1km씩 · 총 9km · 끝까지 같은 페이스", False),
-    D(2027, 1, 4): ([0, 3], [1], '300/100 × 10', "빠르게 총 3km · 회복은 100m 조깅 · 앞뒤 조깅 2km씩 · 총 8km", False),
-    D(2027, 1, 11): ([0, 3], [1], "6km 지속주", "앞뒤 조깅 1.5km씩 · 총 9km", False),
-    D(2027, 1, 18): ([0, 3], [1], "1000/400 × 5", "빠르게 총 5km · 회복은 400m 조깅 · 앞뒤 조깅 1.5km씩 · 총 10km", False),
+    D(2026, 12, 28): ([0, 3], [1], "6km 지속주", "역치 페이스 · 앞뒤 조깅 1.5km씩 · 총 9km · 끝까지 같은 페이스", False),
+    D(2027, 1, 4): ([0, 3], [1], "400/200 × 8", "5km 기록보다 조금 빠르게 총 3.2km · 회복은 200m 조깅 · 앞뒤 조깅 2km씩 · 총 8.6km", False),
+    D(2027, 1, 11): ([0, 3], [1], "7km 지속주", "역치보다 조금 느리게 · 앞뒤 조깅 1.5km씩 · 총 10km", False),
+    D(2027, 1, 18): ([0, 3], [1], "1000/400 × 5", "10km 목표 페이스에 가깝게 총 5km · 회복은 400m 조깅 · 앞뒤 조깅 1.5km씩 · 총 9.6km", False),
     D(2027, 1, 25): ([0, 3], [], "5km 기록 측정 (재측정)", "회복 주 · 앞뒤 조깅 2km씩 · 총 9km · 10km 목표 시기를 여기서 판단", True),
 }
-# Weekend easy run (Saturday, or Sunday instead), added 2026-11-27 to make up for the shorter gym run; none in recovery weeks.
-WEEKEND_KM = {D(2026, 11, 30): 6, D(2026, 12, 7): 8, D(2026, 12, 14): 8, D(2026, 12, 28): 10, D(2027, 1, 4): 10, D(2027, 1, 11): 12, D(2027, 1, 18): 12}
-WED_KM = {D(2026, 11, 23): 10, D(2026, 11, 30): 9, D(2026, 12, 7): 9, D(2026, 12, 14): 11, D(2026, 12, 21): 7,
-          D(2026, 12, 28): 9, D(2027, 1, 4): 8, D(2027, 1, 11): 9, D(2027, 1, 18): 10, D(2027, 1, 25): 9}
+# Weekend easy run (Saturday, or Sunday instead), added 2026-11-27; none in recovery weeks. No distance until the user sets
+# one (the user, 2026-12-01), so it stays out of the weekly total.
+WEEKEND = {D(2026, 11, 30), D(2026, 12, 7), D(2026, 12, 14), D(2026, 12, 28), D(2027, 1, 4), D(2027, 1, 11), D(2027, 1, 18)}
+WED_KM = {D(2026, 11, 23): 10, D(2026, 11, 30): 9, D(2026, 12, 7): 9, D(2026, 12, 14): 9.2, D(2026, 12, 21): 7,
+          D(2026, 12, 28): 9, D(2027, 1, 4): 8.6, D(2027, 1, 11): 10, D(2027, 1, 18): 9.6, D(2027, 1, 25): 9}
 
 # Running paces, oldest first. Add a row whenever they are re-set (5 km test, a race, a clear change in feel).
 # Empty until the 12/2 5 km test (the user's call, 2026-11-30); the site says so in place of the table.
@@ -56,14 +57,14 @@ PACES = []
 # What each week is for, in one line (shown beside the week's name).
 CONCEPT = {
     D(2026, 11, 23): "고강도 Hyrox Training 적응 · 러닝 마일리지 다시 쌓기 시작 · 체육관 왕복 러닝 첫 시도",
-    D(2026, 11, 30): "월·화 러닝 쉬고 발바닥·종아리 회복 · 수요일 5km 기록 측정에 집중 · 주말 조깅 6km 시작",
-    D(2026, 12, 7): "역치 지속주 시작 (5km) · 프로 무게에 익숙해지기 · 주말 조깅 8km로 늘리기",
-    D(2026, 12, 14): "지속주 6km로 늘리기 · 화요일 왕복 러닝 보너스 시작 · 주 35km 넘기기",
+    D(2026, 11, 30): "월·화 러닝 쉬고 발바닥·종아리 회복 · 수요일 5km 기록 측정에 집중 · 주말 조깅 시작",
+    D(2026, 12, 7): "역치 지속주 시작 (5km) · 프로 무게에 익숙해지기 · 왕복 러닝 주 2회",
+    D(2026, 12, 14): "첫 1km 인터벌로 5km 페이스 익히기 · 화요일 왕복 러닝 보너스 시작",
     D(2026, 12, 21): "회복 주 · 러닝 거리 절반으로 줄이기 · 연말 컨디션 지키기",
-    D(2026, 12, 28): "템포 지속주 7km로 오래 버티는 힘 기르기 · 주말 조깅 10km로 늘리기 · 연휴에도 수요일 훈련 지키기",
-    D(2027, 1, 4): "300m 인터벌로 스피드 자극 · 주 35km 안팎 거리 유지 · 주말 조깅 10km",
-    D(2027, 1, 11): "지속주 6km · 하프 페이스 감각 익히기 · 주말 조깅 12km로 늘리기",
-    D(2027, 1, 18): "1km 인터벌로 10K 페이스 감각 만들기 · 주 38km 넘기기 · 주말 조깅 12km 유지",
+    D(2026, 12, 28): "역치 지속주 6km로 늘리기 · 연휴에도 수요일 훈련 지키기",
+    D(2027, 1, 4): "400m 인터벌로 스피드 자극 · 왕복 러닝 주 2회 유지",
+    D(2027, 1, 11): "7km 지속주로 오래 버티는 힘 기르기 · 왕복 러닝 주 2회 유지",
+    D(2027, 1, 18): "1km 인터벌 5번으로 10K 페이스 감각 만들기 · 재측정 전 마지막 강훈련",
     D(2027, 1, 25): "회복 주 · 5km 재측정으로 두 달 점검 · 10K 대회 시기 정하기",
 }
 
@@ -83,10 +84,10 @@ RUN_REST = {D(2026, 11, 30): "발바닥 족저근막 전조 · 왼쪽 종아리 
 days, weeks = {}, []
 for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.items()):
     label = week_label(monday)
-    wknd = WEEKEND_KM.get(monday, 0)
-    run_km = round(WED_KM[monday] + COMMUTE_KM * len(commute) + wknd, 1)
+    wknd = monday in WEEKEND
+    run_km = round(WED_KM[monday] + COMMUTE_KM * len(commute), 1)
     weeks.append({"label": label, "start": monday.isoformat(), "concept": CONCEPT[monday], "recovery": recovery, "run_km": run_km,
-                  "run_note": "왕복 러닝 %d회 %skm + 수요일 %dkm" % (len(commute), km(COMMUTE_KM * len(commute)), WED_KM[monday]) + (" + 주말 %dkm" % wknd if wknd else ""),
+                  "run_note": "왕복 러닝 %d회 %skm + 수요일 %skm" % (len(commute), km(COMMUTE_KM * len(commute)), km(WED_KM[monday])) + (" + 주말 조깅" if wknd else ""),
                   "bonus_km": round(COMMUTE_KM * len(bonus), 1)})
     for wd in range(7):
         d = monday + dt.timedelta(days=wd)
@@ -114,7 +115,7 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
             items.append({"k": "weights", "t": "상체 웨이트 45분", "d": "22:30 헬스장 · 23:30까지"})
             kcal, carb = 2500, 320
         elif wd == 5 and wknd:
-            items.append({"k": "run", "t": "주말 조깅 %dkm" % wknd, "d": "심박 150 이하 · 평지 · 일요일에 뛰어도 돼요 · 못 뛰면 보충 없음", "wk": True})
+            items.append({"k": "run", "t": "주말 조깅", "d": "심박 150 이하 · 평지 · 일요일에 뛰어도 돼요 · 못 뛰면 보충 없음", "wk": True})
             kcal, carb = 2300, 270
         elif wd == 6 and wknd:
             items.append({"k": "free", "t": "휴식", "d": "토요일에 못 뛰었으면 오늘 주말 조깅", "opt": True})
@@ -128,7 +129,7 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
         days[d.isoformat()] = {"week": label, "items": items, "kcal": kcal, "carb": carb, "prot": 155, "fat": 65}
 
 plan = {
-    "updated": "2026-11-30",
+    "updated": "2026-12-01",
     "race": {"name": "HYROX Incheon", "division": "Pro Single", "date": "2027-05-14",      # Pro Single is on Friday (the user, 2026-11-28)
              "date_note": "5/14 Fri · Pro Single 출전"},
     "goals": [
