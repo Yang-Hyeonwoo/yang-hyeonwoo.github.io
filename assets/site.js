@@ -9,7 +9,7 @@
   const SHARE = true;
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1201j';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1201k';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -104,8 +104,8 @@
     document.body.prepend(el(sub ? `<header class="site-head sub"><div class="wrap">
       <a class="brand" href="${ROOT}training/"><em>Fitness Tracker</em></a>
       <nav class="nav" aria-label="Training 메뉴">
-        <a href="${ROOT}training/"${t('training')}>Home</a><a href="${ROOT}training/plan.html"${t('plan')}>Hyrox Plan</a>
-        <a href="${ROOT}training/log.html"${t('log')}>Training Log</a><a href="${ROOT}training/records.html"${t('records')}>Daily Records</a>
+        <a href="${ROOT}training/"${t('training')}>Home</a><a href="${ROOT}training/records.html"${t('records')}>Daily Records</a>
+        <a href="${ROOT}training/log.html"${t('log')}>Training Log</a><a href="${ROOT}training/plan.html"${t('plan')}>Hyrox Plan</a>
       </nav>
       ${SHARE ? '' : `<a class="back" href="${ROOT}">← Main</a>`}
       ${token() ? `<button class="icon-btn" id="syncBtn" type="button" aria-label="가민 동기화" title="가민 기록 지금 가져오기">
