@@ -1502,5 +1502,14 @@
    "25243152750"
   ],
   "result": "Ski 1R: 980m, 3R: 900m\nKB: 32kg, 2R: 5라운드, 4R: 5라운드 진행\n2분 휴식이 있어서 실제 레이스처럼 거의 전력을 다 했고 \nKB은 굉장히 무거웠는데 Pro 출전을 위해 무게에 좀 익숙해지려고 시도함."
+ },
+ {
+  "id": "p1201",
+  "date": "2026-12-01",
+  "session": "Hyrox Double",
+  "format": "AMRAP",
+  "minutes": 24,
+  "workout": "I Go You Go\n#1 AMRAP 12 min\n  150m Run\n  12 Wall Ball Shots\n  8 Burpee to Target\n#2 AMRAP 12 min\n  200/180m Row\n  20m Sandbag Lunge\n  10 Burpee over the Sandbag",
+  "planned": true
  }
 ]
