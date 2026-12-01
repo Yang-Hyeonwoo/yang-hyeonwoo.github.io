@@ -9,7 +9,7 @@
   const SHARE = true;
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1201f';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1201g';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -609,7 +609,7 @@
       if ($('#noteRM')) $('#noteRM').innerHTML = coach('러닝 거리를 꾸준히 두 배로', [
         `웨이트 시즌 월 ${lastW ? `${Math.round(lastW.y)}km 안팎` : '70km 안팎'} · 이제 그 두 배`,
         [n1 && `${mon1}월 주 ${n1.lo}–${n1.hi}km`, n2 && `${mon2}월 주 ${n2.lo}–${n2.hi}km`].filter(Boolean).join(' · '),
-        '2월부터 주 40km 이상 · 10K 37:59 준비']);
+        '2월부터 주 40km 이상 · 10K 37–38분대 준비']);
       barChart($('#chRM'), mk, { label: '월별 러닝 거리', labels: true, h: 210, color: C.run, vfmt: (v) => v.toFixed(0), tip: (b) => `${b.tip} · <b>${b.y.toFixed(1)}</b>km${b.cur ? ' (진행 중)' : ''}` });
       // Recovery: the last four weeks in numbers
       const from = iso(addDays(NOW, -27)); const rec = daily.filter((r) => r.date >= from && r.date <= TODAY && mins(r.sleep) != null);
