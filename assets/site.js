@@ -5,9 +5,11 @@
   const CFG = { owner: 'Yang-Hyeonwoo', repo: 'yang-hyeonwoo.github.io', branch: 'main', research: 'https://yang-hyeonwoo.github.io/why-ions-compute/' };
   const ROOT = document.body.dataset.root || './';
   const PAGE = document.body.dataset.page || '';
+  // Temporary, while the link is shared on a story (2026-12-01): no way to Main (Research) and no InBody tab. false brings both back.
+  const SHARE = true;
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1201d';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1201e';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -105,7 +107,7 @@
         <a href="${ROOT}training/"${t('training')}>Home</a><a href="${ROOT}training/plan.html"${t('plan')}>Hyrox Plan</a>
         <a href="${ROOT}training/log.html"${t('log')}>Training Log</a><a href="${ROOT}training/records.html"${t('records')}>Daily Records</a>
       </nav>
-      <a class="back" href="${ROOT}">← Main</a>
+      ${SHARE ? '' : `<a class="back" href="${ROOT}">← Main</a>`}
       ${token() ? `<button class="icon-btn" id="syncBtn" type="button" aria-label="가민 동기화" title="가민 기록 지금 가져오기">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg>
       </button>` : ''}
@@ -114,7 +116,7 @@
       </button></div></header>` : `<header class="site-head"><div class="wrap">
       <a class="brand" href="${ROOT}">Hyeonwoo <em>Yang</em></a>
       <nav class="nav" aria-label="주 메뉴"><a href="${CFG.research}">Research</a><a href="${ROOT}training/">Fitness Tracker</a></nav></div></header>`));
-    document.body.append(el(`<footer class="foot"><div class="wrap">${sub ? `<p class="foot-l"><a class="foot-main" href="${ROOT}">← Main</a><button type="button" id="keyLink">입력 설정</button></p>` : ''}© 2026 Hyeonwoo Yang. All rights reserved.</div></footer>`));
+    document.body.append(el(`<footer class="foot"><div class="wrap">${sub ? `<p class="foot-l">${SHARE ? '' : `<a class="foot-main" href="${ROOT}">← Main</a>`}<button type="button" id="keyLink">입력 설정</button></p>` : ''}© 2026 Hyeonwoo Yang. All rights reserved.</div></footer>`));
     // fetch the other tabs ahead of time, so the first visit to each is as quick as a return visit
     ['', 'plan.html', 'log.html', 'records.html'].forEach((f) => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `${ROOT}training/${f}?v=${VERSION}`; document.head.append(l); });
     const head = $('.site-head'); if (head) { const hh = () => document.documentElement.style.setProperty('--hh', `${head.offsetHeight}px`); hh(); window.addEventListener('resize', hh); }
@@ -1137,7 +1139,8 @@
     const view = (v) => { document.querySelectorAll('[data-view]').forEach((n) => { n.hidden = n.dataset.view !== v; });
       document.querySelectorAll('#recView button').forEach((b) => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); };
     document.querySelectorAll('#recView button').forEach((b) => { b.onclick = () => { view(b.dataset.v); history.replaceState(null, '', b.dataset.v === 'body' ? '#body' : location.pathname + location.search); }; });
-    view(location.hash === '#body' ? 'body' : 'daily');
+    if (SHARE && $('#recView')) $('#recView').remove();
+    view(location.hash === '#body' && !SHARE ? 'body' : 'daily');
     const rc = weightRecap(log); const box = $('#recapBox');
     if (rc && box) { box.innerHTML = rc.html; rc.draw(); if (location.hash === '#wtRecap') $('#wtRecap').scrollIntoView(); }
   }
