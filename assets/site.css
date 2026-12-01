@@ -2122,3 +2122,7 @@ table.days.fold tr.month-row:focus-visible { outline: 2px solid var(--accent); o
 .seasons .ss .ss-d { color: #fff; }
 .seasons .ss-tg .tg-s { color: rgba(255, 255, 255, 0.7); }
 .seasons .ss-tg .tg-s b { font-weight: 500; color: #fff; }
+
+/* ======== 1130zs: This Week's week line starts where Today's does, in the same weight ======== */
+.sec-head .side#weekSide { padding-left: 24px; font-weight: 500; letter-spacing: 0; }
+@media (max-width: 640px) { .sec-head .side#weekSide { padding-left: 18px; } }
