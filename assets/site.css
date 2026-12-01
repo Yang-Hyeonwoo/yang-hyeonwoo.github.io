@@ -2134,3 +2134,6 @@ table.days.fold tr.month-row:focus-visible { outline: 2px solid var(--accent); o
   .plan-week .hd-t { column-gap: 7px; }
   .plan-week .wkno { padding: 1px 5px; min-width: 4em; }
 }
+
+/* ======== 1201b: By Phase. More room between the phases and the notes under them ======== */
+ul.goals.kc-foot { margin-top: 26px; }
