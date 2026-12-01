@@ -126,7 +126,8 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
         if MAINTENANCE[0] <= d <= MAINTENANCE[1]:
             kcal += 200
             carb += 50
-        days[d.isoformat()] = {"week": label, "items": items, "kcal": kcal, "carb": carb, "prot": 155, "fat": 65}
+        # protein 140 g a day, about twice body weight (the user, 2026-12-01; was 155): the 15 g go to carbs, kcal unchanged
+        days[d.isoformat()] = {"week": label, "items": items, "kcal": kcal, "carb": carb + 15, "prot": 140, "fat": 65}
 
 plan = {
     "updated": "2026-12-01",

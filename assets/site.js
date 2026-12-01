@@ -9,7 +9,7 @@
   const SHARE = true;
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1201i';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1201j';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -629,8 +629,8 @@
       if ($('#noteK')) { if (planned.length >= 3) { const avg = avgOf(planned.map((r) => r.kcal)), tgt = avgOf(planned.map((r) => plan.days[r.date].kcal)); const d = avg - tgt;
           const pr = planned.filter((r) => r.prot != null).map((r) => r.prot);
           $('#noteK').innerHTML = coach(Math.abs(d) <= 150 ? '계획대로 먹고 있어요 · 이대로 유지' : d > 0 ? `목표보다 하루 ${k(d)}kcal 많아요 · 간식부터 줄이기` : `목표보다 하루 ${k(-d)}kcal 적어요 · 훈련 날은 채우기`,
-            [`최근 ${planned.length}일 평균 ${k(avg)}kcal · 목표 평균 ${k(tgt)}kcal`, pr.length ? `단백질 평균 ${Math.round(avgOf(pr))}g · 목표 155g` : '']); }
-        else $('#noteK').innerHTML = coach('식단 기록을 쌓는 중이에요', ['계획 시작 후 3일 이상 기록하면 목표와 비교해요', '훈련 날 2,300–2,500kcal · 단백질 155g']); }
+            [`최근 ${planned.length}일 평균 ${k(avg)}kcal · 목표 평균 ${k(tgt)}kcal`, pr.length ? `단백질 평균 ${Math.round(avgOf(pr))}g · 목표 140g` : '']); }
+        else $('#noteK').innerHTML = coach('식단 기록을 쌓는 중이에요', ['계획 시작 후 3일 이상 기록하면 목표와 비교해요', '훈련 날 2,300–2,500kcal · 단백질 140g']); }
       if ($('#noteW')) { const wt = (a, b) => { const v = daily.filter((r) => r.date > back(a) && r.date <= back(b) && r.weight != null).map((r) => r.weight); return v.length ? avgOf(v) : null; };
         const now = wt(7, 0), then = wt(28, 21); const rate = now != null && then != null ? (now - then) / 3 : null; const left = now != null ? now - 68 : null;
         $('#noteW').innerHTML = coach(rate == null ? '체중을 꾸준히 재 주세요' : rate <= -0.7 ? '너무 빨리 빠져요 · 하루 +200kcal' : rate <= -0.2 ? '감량 속도가 좋아요 · 이대로' : '정체예요 · 2주 더 그대로면 하루 −150kcal',
