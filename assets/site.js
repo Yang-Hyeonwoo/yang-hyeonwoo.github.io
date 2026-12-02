@@ -5,11 +5,11 @@
   const CFG = { owner: 'Yang-Hyeonwoo', repo: 'yang-hyeonwoo.github.io', branch: 'main', research: 'https://yang-hyeonwoo.github.io/why-ions-compute/' };
   const ROOT = document.body.dataset.root || './';
   const PAGE = document.body.dataset.page || '';
-  // Temporary, while the link is shared on a story (2026-12-01): no way to Main (Research) and no InBody tab. false brings both back.
+  // Temporary, while the link is shared on a story (2026-12-01): no way to Main (Research). false brings it back. (The InBody tab came back 2026-12-02.)
   const SHARE = true;
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1201l';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1202a';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -1139,8 +1139,7 @@
     const view = (v) => { document.querySelectorAll('[data-view]').forEach((n) => { n.hidden = n.dataset.view !== v; });
       document.querySelectorAll('#recView button').forEach((b) => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); };
     document.querySelectorAll('#recView button').forEach((b) => { b.onclick = () => { view(b.dataset.v); history.replaceState(null, '', b.dataset.v === 'body' ? '#body' : location.pathname + location.search); }; });
-    if (SHARE && $('#recView')) $('#recView').remove();
-    view(location.hash === '#body' && !SHARE ? 'body' : 'daily');
+    view(location.hash === '#body' ? 'body' : 'daily');
     const rc = weightRecap(log); const box = $('#recapBox');
     if (rc && box) { box.innerHTML = rc.html; rc.draw(); if (location.hash === '#wtRecap') $('#wtRecap').scrollIntoView(); }
   }
