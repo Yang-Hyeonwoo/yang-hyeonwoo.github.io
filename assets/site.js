@@ -9,7 +9,7 @@
   const SHARE = true;
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1202d';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1202e';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -732,7 +732,7 @@
     const when = (d) => { const x = parse(d); return `${x.getFullYear()}.${x.getMonth() + 1}.${x.getDate()}`; };
     const row = (name, v, lapv, how) => `<tr><td><b>${name}</b></td><td class="num">${esc(v)}</td><td class="num">${lapv || '–'}</td><td>${nbs(how)}</td></tr>`;
     $('#paces').innerHTML = `<div class="scroll-x"><table class="t"><thead><tr><th>구분</th><th>페이스 /km</th><th>400m</th><th>어떻게</th></tr></thead><tbody>
-      ${row('조깅', cur.easy, '', '심박 150 이하가 우선')}${row('템포 지속주', cur.tempo, lap(cur.tempo), '7km 쉬지 않고 같은 페이스')}${row('역치 지속주', cur.threshold, lap(cur.threshold), '5–6km 쉬지 않고 · 한두 마디 말할 정도')}
+      ${row('조깅', cur.easy, '', '심박 150 이하가 우선')}${row('템포 지속주', cur.tempo, lap(cur.tempo), '7km 쉬지 않고 같은 페이스')}${row('역치 지속주', cur.threshold, lap(cur.threshold), '5–7km 쉬지 않고 · 한두 마디 말할 정도')}
       ${row('1km 인터벌', cur.rep1k, lap(cur.rep1k), '세트 사이 400m 조깅')}${row('400m 인터벌', cur.rep400 || cur.rep300, cur.rep400 ? lap(cur.rep400) : '', '세트 사이 200m 조깅')}${row('200m 빠르게', '44–46초', '', '전력 아님 · 걸어서 회복')}</tbody></table></div>
       <p class="note" style="margin-top:12px">끝까지 페이스를 지키고 여유가 있으면 다음 주에 km당 5초 빠르게, 못 지켰으면 5초 느리게. 쉬는 구간은 1km·400m 인터벌처럼 지속주로는 낼 수 없는 페이스에만 둬요.</p>
       <details class="more"><summary>이전 페이스와 변화 보기 <span class="muted num">· 기록 ${P.length}개</span></summary>
