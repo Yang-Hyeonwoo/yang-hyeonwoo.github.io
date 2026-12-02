@@ -23,8 +23,8 @@ HOLIDAYS = {D(2026, 12, 11): "Hyrox Training 없음", D(2026, 12, 25): "성탄�
 MAINTENANCE = (D(2026, 12, 24), D(2027, 1, 1))   # year-end week: no deficit
 
 # monday: (gym round-trip run weekdays, bonus gym round-trip run weekdays, Wednesday run, Wednesday detail, recovery week?)
-# Wednesday runs are written the way the user plans them: distance, run straight through ("5km 지속주"). No paces until the
-# 12/2 5 km test sets them (the user's rule, 2026-11-30); add them back from that result.
+# Wednesday runs are written the way the user plans them: pace + distance, run straight through ("4:35 5km 지속주").
+# Paces come from the 12/2 5 km test (21:29 · 4:09 4:26 4:27 4:20 4:06); re-set them after the 1/27 re-test.
 # Breaks only where the pace is faster than can be held for the whole distance (1 km / 300 m reps); those carry the
 # user's interval notation and the distance of the fast part. Every detail ends with the day's total distance.
 STRIDES = "200m 빠르게 4번"
@@ -32,14 +32,14 @@ STRIDE_HOW = "200m는 44–46초 · 전력 아님 · 사이는 걸어서 회복"
 WEEKS = {
     D(2026, 11, 23): ([3], [], "조깅 8km + " + STRIDES, "심박 150 이하 · " + STRIDE_HOW + " · 총 10km", False),
     D(2026, 11, 30): ([3], [], "5km 기록 측정", "트랙 12.5바퀴 · 앞뒤 조깅 2km씩 · 총 9km · 이 기록으로 모든 페이스를 다시 맞춰요 · 발바닥이나 종아리가 아프면 측정은 다음 주로", False),
-    D(2026, 12, 7): ([0, 3], [], "5km 지속주", "역치 페이스 · 앞뒤 조깅 2km씩 · 총 9km", False),
-    D(2026, 12, 14): ([0, 3], [1], "1000/400 × 4", "5km 기록 페이스로 빠르게 총 4km · 회복은 400m 조깅 · 앞뒤 조깅 2km씩 · 총 9.2km", False),
+    D(2026, 12, 7): ([0, 3], [], "4:35 5km 지속주", "역치 페이스 · 400m 1:50 · 앞뒤 조깅 2km씩 · 총 9km", False),
+    D(2026, 12, 14): ([0, 3], [1], "4:15 1000/400 × 4", "1km 4:15 (400m 1:42) · 5km 기록보다 조금 빠르게 · 회복은 400m 조깅 · 앞뒤 조깅 2km씩 · 총 9.2km", False),
     D(2026, 12, 21): ([0], [], "조깅 5km + " + STRIDES, "회복 주 · 가볍게 · 총 7km", True),
-    D(2026, 12, 28): ([0, 3], [1], "6km 지속주", "역치 페이스 · 앞뒤 조깅 1.5km씩 · 총 9km · 끝까지 같은 페이스", False),
-    D(2027, 1, 4): ([0, 3], [1], "400/200 × 8", "5km 기록보다 조금 빠르게 총 3.2km · 회복은 200m 조깅 · 앞뒤 조깅 2km씩 · 총 8.6km", False),
-    D(2027, 1, 11): ([0, 3], [1], "7km 지속주", "역치보다 조금 느리게 · 앞뒤 조깅 1.5km씩 · 총 10km", False),
-    D(2027, 1, 18): ([0, 3], [1], "1000/400 × 5", "10km 목표 페이스에 가깝게 총 5km · 회복은 400m 조깅 · 앞뒤 조깅 1.5km씩 · 총 9.6km", False),
-    D(2027, 1, 25): ([0, 3], [], "5km 기록 측정 (재측정)", "회복 주 · 앞뒤 조깅 2km씩 · 총 9km · 10km 목표 시기를 여기서 판단", True),
+    D(2026, 12, 28): ([0, 3], [1], "4:35 6km 지속주", "역치 페이스 · 12/9에 여유가 있었으면 4:30 · 앞뒤 조깅 1.5km씩 · 총 9km · 끝까지 같은 페이스", False),
+    D(2027, 1, 4): ([0, 3], [1], "4:10 400/200 × 8", "400m 100초 · 회복은 200m 조깅 · 앞뒤 조깅 2km씩 · 총 8.6km", False),
+    D(2027, 1, 11): ([0, 3], [1], "4:45 7km 지속주", "템포 · 역치보다 10초 느리게 · 앞뒤 조깅 1.5km씩 · 총 10km", False),
+    D(2027, 1, 18): ([0, 3], [1], "4:10 1000/400 × 5", "1km 4:10 (400m 1:40) · 12/16보다 5초 빠르게 · 회복은 400m 조깅 · 앞뒤 조깅 1.5km씩 · 총 9.6km", False),
+    D(2027, 1, 25): ([0, 3], [], "5km 기록 측정 (재측정)", "회복 주 · 앞뒤 조깅 2km씩 · 총 9km · 첫 1km는 4:10보다 빠르지 않게 · 목표 20:45 전후 · 10km 목표 시기를 여기서 판단", True),
 }
 # Weekend easy run (Saturday, or Sunday instead), added 2026-11-27; none in recovery weeks. No distance until the user sets
 # one (the user, 2026-12-01), so it stays out of the weekly total.
@@ -48,11 +48,14 @@ WED_KM = {D(2026, 11, 23): 10, D(2026, 11, 30): 9, D(2026, 12, 7): 9, D(2026, 12
           D(2026, 12, 28): 9, D(2027, 1, 4): 8.6, D(2027, 1, 11): 10, D(2027, 1, 18): 9.6, D(2027, 1, 25): 9}
 
 # Running paces, oldest first. Add a row whenever they are re-set (5 km test, a race, a clear change in feel).
-# Empty until the 12/2 5 km test (the user's call, 2026-11-30); the site says so in place of the table.
+# First row from the 12/2 5 km test (21:29, ~VDOT 46; strong last km, so a little was left).
 # The starting estimates that were shown before, for reference:
 #   {"date": "2026-11-25", "basis": "시작 추정값 · 11월 러닝 기록 기준",
 #    "easy": "5:50–6:15", "tempo": "4:40", "threshold": "4:35", "rep1k": "4:10", "rep300": "72–75초"},
-PACES = []
+PACES = [
+    {"date": "2026-12-02", "basis": "5km 기록 측정 21:29", "easy": "6:00–6:30", "tempo": "4:45", "threshold": "4:35",
+     "rep1k": "4:15", "rep400": "4:10"},
+]
 
 # What each week is for, in one line (shown beside the week's name).
 CONCEPT = {
@@ -130,7 +133,7 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
         days[d.isoformat()] = {"week": label, "items": items, "kcal": kcal, "carb": carb + 15, "prot": 140, "fat": 65}
 
 plan = {
-    "updated": "2026-12-01",
+    "updated": "2026-12-02",
     "race": {"name": "HYROX Incheon", "division": "Pro Single", "date": "2027-05-14",      # Pro Single is on Friday (the user, 2026-11-28)
              "date_note": "5/14 Fri · Pro Single 출전"},
     "goals": [

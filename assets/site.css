@@ -2141,3 +2141,9 @@ ul.goals.kc-foot { margin-top: 26px; }
 /* ======== 1201d: Hyrox Plan. A biked class day carries a Cycle item, in the calendar's cycle grey ======== */
 .plan-items li.k-cycle::marker { color: #536578; }
 i.dot.k-cycle { --kc: #536578; }
+
+/* ======== 1202b: Hyrox Plan paces table, now that it has numbers: every cell centred both ways, rows one height ======== */
+#paces > .scroll-x table.t th, #paces > .scroll-x table.t td { text-align: center; vertical-align: middle; }
+#paces > .scroll-x table.t tbody td { height: 52px; box-sizing: border-box; }
+#paces > .scroll-x table.t td:last-child, #paces > .scroll-x table.t th:last-child { padding-left: 8px; padding-right: 8px; }
+@media (max-width: 640px) { #paces > .scroll-x table.t tbody td { height: 60px; } }
