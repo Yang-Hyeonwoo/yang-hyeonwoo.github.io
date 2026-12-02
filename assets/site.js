@@ -9,7 +9,7 @@
   const SHARE = true;
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1202f';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1202g';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -221,10 +221,17 @@
   const avgOf = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null);
   // A run always reads the same way: distance, pace, then a few words on how it went (full adds the kind and the time).
   const briefOf = (e) => e.brief || String(e.notes || '').split('\n')[0].slice(0, 28);
-  const runText = (e, full) => [full && e.session, e.km ? `${Number(e.km).toFixed(1)}km` : '', e.pace ? `${e.pace}/km` : '', full && e.minutes != null ? durText(e.minutes) : '', briefOf(e)].filter(Boolean).join(' · ') || e.session;
+  // A test day ("5km 기록 측정 21:29" in the workout): the test is the headline; the jog before and after is told apart.
+  const ttOf = (e) => { if (e.session !== 'Time trial') return null; const m = /(\d+(?:\.\d+)?)km 기록 측정 (\d+):(\d{2})/.exec(e.workout || ''); if (!m) return null;
+    const jog = [...String(e.workout).matchAll(/조깅 (\d+(?:\.\d+)?)km/g)].reduce((t, x) => t + +x[1], 0);
+    return { km: +m[1], time: `${m[2]}:${m[3]}`, pace: durClock((+m[2] + +m[3] / 60) / +m[1]), jog: Math.round(jog * 10) / 10 }; };
+  const ttName = (t) => `${t.km}km TT ${t.time}`;
+  const runText = (e, full) => { const t = ttOf(e); if (t) return [ttName(t), `${t.pace}/km`, t.jog && `조깅 ${t.jog}km`].filter(Boolean).join(' · ');
+    return [full && e.session, e.km ? `${Number(e.km).toFixed(1)}km` : '', e.pace ? `${e.pace}/km` : '', full && e.minutes != null ? durText(e.minutes) : '', briefOf(e)].filter(Boolean).join(' · ') || e.session; };
   // "Jogging 8.3km 5:45": the kind of run, distance and pace (worked out from the time when none was written)
   const runPace = (e) => e.pace || (e.km > 0 && e.minutes > 0 ? durClock(e.minutes / e.km) : '');
-  const runLabel = (e) => [e.session, e.km ? `${+Number(e.km).toFixed(1)}km` : '', runPace(e)].filter(Boolean).join(' ');
+  const runLabel = (e) => { const t = ttOf(e); return t ? ttName(t) : [e.session, e.km ? `${+Number(e.km).toFixed(1)}km` : '', runPace(e)].filter(Boolean).join(' '); };
+  const runLabels = (e) => { const t = ttOf(e); return t ? [ttName(t), t.jog ? `Jogging ${t.jog}km` : ''].filter(Boolean) : [runLabel(e)]; };
   const hyLabel = (e) => (e.session === 'Race' ? 'Hyrox Mini Race' : e.session === 'Functional Training' ? 'Hyrox Functional' : /^hyrox/i.test(e.session) ? e.session : `Hyrox ${e.session}`);
   // A Hyrox class day at HY5 (from 11/23) with no run that day: the trip there and back was by bike, 8.3 km.
   const CYCLE_KM = 8.3, CYCLE_FROM = '2026-11-23';
@@ -237,7 +244,7 @@
     Object.values(ix).forEach((x) => { const of = (k) => x.log.filter((e) => kindOf(e) === k);
       x.hyrox = of('hyrox').map((e) => (e.session === 'Hyrox Training' || e.session === 'Race' ? e.workout || e.session : e.session)).join(', ');
       x.hyroxL = of('hyrox').map((e) => (e.session === 'Hyrox Training' ? e.workout || e.session : hyLabel(e))).join(', ');
-      x.runL = of('run').map(runLabel).join(' + ');
+      x.runL = of('run').flatMap(runLabels).join(' + ');
       x.run = of('run').map((e) => runText(e)).join(' + '); x.runFull = of('run').map((e) => runText(e, true)).join(' + ');
       x.weights = of('weights').map((e) => e.format || 'Weight').join(', ');
       x.etc = x.log.filter((e) => e.session === 'Cardio').map((e) => e.workout || 'Cardio').join(', ');
@@ -843,7 +850,8 @@
     const short = (t) => !!t && t.length <= 90 && t.split('\n').length <= 2;
     const block = (t, v) => `<div><h4>${t}</h4><div class="pre">${esc(v)}</div></div>`;
     const item = (e, ws) => { const k = kindOf(e); const vis = [md(parse(e.date)), e.date, e.session, e.format];
-      const meta = [e.km != null && `${e.km}km`, e.minutes != null && durText(e.minutes), e.pace && `${e.pace}/km`, e.rpe != null && `RPE ${e.rpe}`, e.avg_hr && `Avg HR ${e.avg_hr}`, e.max_hr && `Max HR ${e.max_hr}`].filter(Boolean).map(esc);
+      const tt = ttOf(e);
+      const meta = tt ? [ttName(tt).replace(' TT', ''), `${tt.pace}/km`, tt.jog && `앞뒤 조깅 ${tt.jog}km`, e.km != null && `총 ${+Number(e.km).toFixed(1)}km`, e.max_hr && `Max HR ${e.max_hr}`].filter(Boolean).map(esc) : [e.km != null && `${e.km}km`, e.minutes != null && durText(e.minutes), e.pace && `${e.pace}/km`, e.rpe != null && `RPE ${e.rpe}`, e.avg_hr && `Avg HR ${e.avg_hr}`, e.max_hr && `Max HR ${e.max_hr}`].filter(Boolean).map(esc);
       if (e.approx) meta.push('<span title="엑셀에 실제 날짜가 없어서 순서와 부위로 맞춘 기록이에요">세트 기록 날짜 추정</span>');
       let shown = '', hidden = '', label = ''; const rows = k === 'weights' ? liftRows(e) : null;
       if (rows) { const sum = rows.map((m) => (m[2] && /\d/.test(m[2]) ? `${m[1]} ${m[2]}` : m[1])).join(' · '); vis.push(sum);
@@ -868,7 +876,8 @@
     const tagText = (e) => { const k = kindOf(e); return k === 'run' ? runLabel(e) : k === 'weights' ? (e.format || 'Weight') : k === 'hyrox' ? hyLabel(e) : e.workout || e.session; };
     const SHORTK = { hyrox: 'Hyrox', run: '러닝', weights: '웨이트', other: '기타' };
     const DUMB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>';
-    const tag = (e) => `<span class="p k-${kindOf(e)}${ahead(e) ? ' plan' : ''}" title="${esc(e.session)}${e.format ? ` · ${esc(e.format)}` : ''}"><span class="lf">${esc(tagText(e))}</span><span class="ls">${SHORTK[kindOf(e)]}</span></span>`;
+    const tag = (e) => { const t = ttOf(e); if (t) return `<span class="p k-run" title="${esc(e.session)}"><span class="lf">${esc(ttName(t))}</span><span class="ls">TT</span></span>${t.jog ? `<span class="p k-run tt-jog" title="워밍업·쿨다운 조깅"><span class="lf">Jogging ${t.jog}km</span><span class="ls">조깅</span></span>` : ''}`;
+      return `<span class="p k-${kindOf(e)}${ahead(e) ? ' plan' : ''}" title="${esc(e.session)}${e.format ? ` · ${esc(e.format)}` : ''}"><span class="lf">${esc(tagText(e))}</span><span class="ls">${SHORTK[kindOf(e)]}</span></span>`; };
     const BIKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9l3 8h-1M14 6h2.5"/></svg>';
     const MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 1.8a6.3 6.3 0 1 0 3.7 10.6A5.2 5.2 0 0 1 10.5 1.8Z" fill="currentColor"/></svg>';
     const FORK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5v5a1.7 1.7 0 0 0 1.2 1.6V14.5h1.4V8.1A1.7 1.7 0 0 0 7.8 6.5v-5H6.8v4.3H6.2V1.5H5.4v4.3h-.6V1.5Zm6.6 0c-1.3.6-2 2.3-2 4.2 0 1.2.5 2.2 1.3 2.6v6.2h1.4v-13Z" fill="currentColor"/></svg>';

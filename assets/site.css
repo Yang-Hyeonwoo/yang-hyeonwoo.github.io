@@ -2147,3 +2147,7 @@ i.dot.k-cycle { --kc: #536578; }
 #paces > .scroll-x table.t tbody td { height: 52px; box-sizing: border-box; }
 #paces > .scroll-x table.t td:last-child, #paces > .scroll-x table.t th:last-child { padding-left: 8px; padding-right: 8px; }
 @media (max-width: 640px) { #paces > .scroll-x table.t tbody td { height: 60px; } }
+
+/* ======== 1202g: Training Log calendar. A test day reads "5km TT 21:29"; its warm-up and cool-down jog is a quieter chip, left out on a phone ======== */
+body[data-page="log"] .cal-d .p.tt-jog { opacity: 0.72; }
+@media (max-width: 640px) { body[data-page="log"] .cal-d .p.tt-jog { display: none; } }
