@@ -32,44 +32,46 @@ STRIDE_HOW = "200m는 44–46초 · 전력 아님 · 사이는 걸어서 회복"
 WEEKS = {
     D(2026, 11, 23): ([3], [], "조깅 8km + " + STRIDES, "심박 150 이하 · " + STRIDE_HOW + " · 총 10km", False),
     D(2026, 11, 30): ([3], [], "5km 기록 측정", "트랙 12.5바퀴 · 앞뒤 조깅 2km씩 · 총 9km · 이 기록으로 모든 페이스를 다시 맞춰요 · 발바닥이나 종아리가 아프면 측정은 다음 주로", False),
-    D(2026, 12, 7): ([0, 3], [], "4:30 5km 지속주", "역치 페이스 · 400m 1:48 · 앞뒤 조깅 2km씩 · 총 9km", False),
-    D(2026, 12, 14): ([0, 3], [1], "4:10 1000/400 × 5", "1km 4:10 (400m 1:40) · 회복은 400m 조깅 · 앞뒤 조깅 2km씩 · 총 10.6km", False),
+    D(2026, 12, 7): ([0, 3], [], "4:25 6km 지속주", "10km 기록보다 빠르게 · 400m 1:46 · 앞뒤 조깅 2km씩 · 총 10km", False),
+    D(2026, 12, 14): ([0, 3], [1], "4:05 1000/400 × 6", "1km 4:05 (400m 1:38) · 회복은 400m 조깅 · 앞뒤 조깅 1.5km씩 · 총 11km", False),
     D(2026, 12, 21): ([0], [], "조깅 5km + " + STRIDES, "회복 주 · 가볍게 · 총 7km", True),
-    D(2026, 12, 28): ([0, 3], [1], "4:25 6km 지속주", "역치 페이스 · 400m 1:46 · 앞뒤 조깅 1.5km씩 · 총 9km · 끝까지 같은 페이스", False),
-    D(2027, 1, 4): ([0, 3], [1], "4:00 400/200 × 10", "400m 96초 · 회복은 200m 조깅 · 앞뒤 조깅 2km씩 · 총 9.8km", False),
-    D(2027, 1, 11): ([0, 3], [1], "4:30 7km 지속주", "역치 페이스로 더 길게 · 400m 1:48 · 앞뒤 조깅 1.5km씩 · 총 10km", False),
-    D(2027, 1, 18): ([0, 3], [1], "4:05 1000/400 × 6", "1km 4:05 (400m 1:38) · 12/16보다 5초 빠르게 한 번 더 · 회복은 400m 조깅 · 앞뒤 조깅 1.5km씩 · 총 11km", False),
-    D(2027, 1, 25): ([0, 3], [], "5km 기록 측정 (재측정)", "회복 주 · 앞뒤 조깅 2km씩 · 총 9km · 첫 1km는 4:05보다 빠르지 않게 · 목표 20:15–20:30 · 10km 목표 시기를 여기서 판단", True),
+    D(2026, 12, 28): ([0, 3], [1], "4:20 7km 지속주", "400m 1:44 · 앞뒤 조깅 1.5km씩 · 총 10km · 끝까지 같은 페이스", False),
+    D(2027, 1, 4): ([0, 3], [1], "3:55 400/200 × 12", "400m 94초 · 회복은 200m 조깅 · 앞뒤 조깅 1.5km씩 · 총 10km", False),
+    D(2027, 1, 11): ([0, 3], [1], "4:15 8km 지속주", "400m 1:42 · 앞뒤 조깅 1.5km씩 · 총 11km · 끝까지 같은 페이스", False),
+    D(2027, 1, 18): ([0, 3], [1], "4:00 1000/400 × 6", "1km 4:00 (400m 1:36) · 12/16보다 5초 빠르게 · 회복은 400m 조깅 · 앞뒤 조깅 1.5km씩 · 총 11km", False),
+    D(2027, 1, 25): ([0, 3], [], "5km 기록 측정 (재측정)", "회복 주 · 앞뒤 조깅 2km씩 · 총 9km · 첫 1km는 4:00보다 빠르지 않게 · 목표 sub 20 · 10km 목표 시기를 여기서 판단", True),
 }
 # Weekend easy run (Saturday, or Sunday instead), added 2026-11-27; none in recovery weeks. No distance until the user sets
 # one (the user, 2026-12-01), so it stays out of the weekly total.
 WEEKEND = {D(2026, 11, 30), D(2026, 12, 7), D(2026, 12, 14), D(2026, 12, 28), D(2027, 1, 4), D(2027, 1, 11), D(2027, 1, 18)}
-WED_KM = {D(2026, 11, 23): 10, D(2026, 11, 30): 9, D(2026, 12, 7): 9, D(2026, 12, 14): 10.6, D(2026, 12, 21): 7,
-          D(2026, 12, 28): 9, D(2027, 1, 4): 9.8, D(2027, 1, 11): 10, D(2027, 1, 18): 11, D(2027, 1, 25): 9}
+WED_KM = {D(2026, 11, 23): 10, D(2026, 11, 30): 9, D(2026, 12, 7): 10, D(2026, 12, 14): 11, D(2026, 12, 21): 7,
+          D(2026, 12, 28): 10, D(2027, 1, 4): 10, D(2027, 1, 11): 11, D(2027, 1, 18): 11, D(2027, 1, 25): 9}
 
 # Running paces, oldest first. Add a row whenever they are re-set (5 km test, a race, a clear change in feel).
 # First row from the 12/2 5 km test (21:29, ~VDOT 46; strong last km, so a little was left). Set one notch faster than
 # the plain table, and the Wednesdays progress from there: the user expects form to come back fast (10 km 38:15 in 2024)
-# and found the first version conservative (2026-12-02). Volume ramp is unchanged; only the Wednesdays got harder.
+# and found the first version conservative (2026-12-02). Then (same evening): the user trains at "can I even do this?"
+# and ran 10 km 38:15 that way, so the Wednesdays are stretch sessions now. Volume ramp is unchanged; only the
+# Wednesdays got harder. Missed pace -> 5 s slower next time.
 # The starting estimates that were shown before, for reference:
 #   {"date": "2026-11-25", "basis": "시작 추정값 · 11월 러닝 기록 기준",
 #    "easy": "5:50–6:15", "tempo": "4:40", "threshold": "4:35", "rep1k": "4:10", "rep300": "72–75초"},
 PACES = [
-    {"date": "2026-12-02", "basis": "5km 기록 측정 21:29 · 마지막 1km 4:06", "easy": "6:00–6:30", "tempo": "4:40", "threshold": "4:30",
-     "rep1k": "4:10", "rep400": "4:05"},
+    {"date": "2026-12-02", "basis": "5km 기록 측정 21:29 · 마지막 1km 4:06", "easy": "6:00–6:30", "tempo": "4:35", "threshold": "4:25",
+     "rep1k": "4:05", "rep400": "3:55"},
 ]
 
 # What each week is for, in one line (shown beside the week's name).
 CONCEPT = {
     D(2026, 11, 23): "고강도 Hyrox Training 적응 · 러닝 마일리지 다시 쌓기 시작 · 체육관 왕복 러닝 첫 시도",
     D(2026, 11, 30): "월·화 러닝 쉬고 발바닥·종아리 회복 · 수요일 5km 기록 측정에 집중 · 주말 조깅 시작",
-    D(2026, 12, 7): "역치 지속주 시작 (5km) · 프로 무게에 익숙해지기 · 왕복 러닝 주 2회",
-    D(2026, 12, 14): "1km 인터벌 5번으로 5km 페이스 익히기 · 화요일 왕복 러닝 보너스 시작",
+    D(2026, 12, 7): "4:25 6km 지속주로 시작 · 프로 무게에 익숙해지기 · 왕복 러닝 주 2회",
+    D(2026, 12, 14): "1km 인터벌 6번 · 화요일 왕복 러닝 보너스 시작",
     D(2026, 12, 21): "회복 주 · 러닝 거리 절반으로 줄이기 · 연말 컨디션 지키기",
-    D(2026, 12, 28): "역치 지속주 6km로 늘리고 5초 빠르게 · 연휴에도 수요일 훈련 지키기",
-    D(2027, 1, 4): "400m 10번으로 스피드 자극 · 왕복 러닝 주 2회 유지",
-    D(2027, 1, 11): "7km 지속주로 오래 버티는 힘 기르기 · 왕복 러닝 주 2회 유지",
-    D(2027, 1, 18): "1km 인터벌 6번으로 페이스 끌어올리기 · 재측정 전 마지막 강훈련",
+    D(2026, 12, 28): "지속주 7km로 늘리고 5초 빠르게 · 연휴에도 수요일 훈련 지키기",
+    D(2027, 1, 4): "400m 12번으로 스피드 자극 · 왕복 러닝 주 2회 유지",
+    D(2027, 1, 11): "4:15 8km 지속주로 오래 버티는 힘 기르기 · 왕복 러닝 주 2회 유지",
+    D(2027, 1, 18): "1km 4:00 6번 · 재측정 전 마지막 강훈련",
     D(2027, 1, 25): "회복 주 · 5km 재측정으로 두 달 점검 · 10K 대회 시기 정하기",
 }
 
