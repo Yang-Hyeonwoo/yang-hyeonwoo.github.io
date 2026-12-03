@@ -1539,7 +1539,24 @@
   "date": "2026-12-03",
   "session": "Interval",
   "format": "Interval",
-  "planned": true,
-  "workout": "Strength · 4 sets\n  10/10 Bulgarian Split Squat\n  10 Man Maker\nInterval · 10 sets\n  30 sec Max Ski\n  90 sec Rest"
+  "workout": "Strength · 4 sets\n  10/10 Bulgarian Split Squat\n  10 Man Maker\nInterval · 10 sets\n  30 sec Max Ski\n  90 sec Rest",
+  "avg_hr": 138,
+  "max_hr": 194,
+  "garmin": [
+   "25276813213"
+  ]
+ },
+ {
+  "id": "g25276456270",
+  "date": "2026-12-03",
+  "session": "Jogging",
+  "km": 4.3,
+  "minutes": 26.3,
+  "pace": "6:06",
+  "avg_hr": 140,
+  "max_hr": 149,
+  "garmin": [
+   "25276456270"
+  ]
  }
 ]
