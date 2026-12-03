@@ -1539,12 +1539,14 @@
   "date": "2026-12-03",
   "session": "Interval",
   "format": "Interval",
+  "minutes": 32,
   "workout": "Strength · 4 sets\n  10/10 Bulgarian Split Squat\n  10 Man Maker\nInterval · 10 sets\n  30 sec Max Ski\n  90 sec Rest",
   "avg_hr": 138,
   "max_hr": 194,
   "garmin": [
    "25276813213"
-  ]
+  ],
+  "result": "Bulgarian Split Squat KB 20kg × 2 · 10개를 6 + 4로 끊어서\nMan Maker DB 10kg × 2\nSki 30초 × 10세트 · 휴식은 60초로 줄여서 · 마지막 세트 9cal"
  },
  {
   "id": "g25276456270",
