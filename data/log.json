@@ -1568,7 +1568,11 @@
   "date": "2026-12-04",
   "session": "Hyrox Single",
   "format": "For Time",
-  "planned": true,
-  "workout": "2 rounds for time\n800m Run · 1000m Row/Ski · 10 reps\n400m Run · 500m Row/Ski · 30 reps\n200m Run · 250m Row/Ski · 50 reps\n#1 Wall Ball Shot\n#2 2DB Thruster (10/5)"
+  "workout": "2 rounds for time\n800m Run · 1000m Row/Ski · 10 reps\n400m Run · 500m Row/Ski · 30 reps\n200m Run · 250m Row/Ski · 50 reps\n#1 Wall Ball Shot\n#2 2DB Thruster (10/5)",
+  "avg_hr": 171,
+  "max_hr": 191,
+  "garmin": [
+   "25287827806"
+  ]
  }
 ]
