@@ -1599,6 +1599,11 @@
   "minutes": 24,
   "workout": "3 × AMRAP 8 min\n#1 AMRAP 8 min\n  400m Run\n  25m Seated Sled Pull & Drag\n#2 AMRAP 8 min\n  500m Ski\n  40 Wall Ball Shot\n#3 AMRAP 8 min\n  15 Burpee Box Jump\n  20 Sandbag Box Step-up",
   "result": "월볼 9kg · 샌드백 30kg · 슬레드 원판 20kg × 3\nSeated pull은 앉아서 팔과 상체로만 당기기 · 돌아올 때는 손잡이 2개로 끌고 가기 (매우 쉬움)",
-  "notes": "더블이라 덜 힘들 줄 알았는데 몰아붙이니 힘듦\n비 와서 버스로 왕복 · 자전거는 약 3km"
+  "notes": "더블이라 덜 힘들 줄 알았는데 몰아붙이니 힘듦\n비 와서 버스로 왕복 · 자전거는 약 3km",
+  "avg_hr": 145,
+  "max_hr": 189,
+  "garmin": [
+   "25328825378"
+  ]
  }
 ]
