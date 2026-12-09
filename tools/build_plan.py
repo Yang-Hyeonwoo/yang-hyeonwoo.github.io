@@ -19,7 +19,7 @@ def week_label(monday):
 
 HYROX = {0: ("Functional", "RPE 8–9"), 1: ("Double", "RPE 8 · 한두 개 여유"),
          3: ("Interval / Strength", "RPE 8–9"), 4: ("Single", "전력")}
-HOLIDAYS = {D(2026, 12, 11): "Hyrox Training 없음", D(2026, 12, 25): "성탄절", D(2027, 1, 1): "신정"}   # days HY5 is closed or has no class
+HOLIDAYS = {D(2026, 12, 25): "성탄절", D(2027, 1, 1): "신정"}   # days HY5 is closed or has no class
 MAINTENANCE = (D(2026, 12, 24), D(2027, 1, 1))   # year-end week: no deficit
 
 # monday: (gym round-trip run weekdays, bonus gym round-trip run weekdays, Wednesday run, Wednesday detail, recovery week?)
@@ -88,18 +88,30 @@ KCAL_SET = {D(2026, 11, 28): (2500, 320), D(2026, 11, 29): (2300, 270)}
 RUN_REST = {D(2026, 11, 30): "발바닥 족저근막 전조 · 왼쪽 종아리 회복 · 체육관은 자전거로",
             D(2026, 12, 1): "발바닥·종아리 회복 · 수요일 5km 기록 측정 준비"}
 
+# HY5 closed on Fri 12/11: that day is a gym session instead, and Wednesday's upper weights move to it (the user, 2026-12-08:
+# too tired after the Wednesday run to lift the same night; little running that week, so Friday adds a treadmill brick).
+GYM_DAY = {D(2026, 12, 11): ([
+    {"k": "run", "t": "트레드밀 브릭 1km × 4", "d": "HY5 휴무 · 헬스장 · 조깅 1.5km 워밍업 → 1km 4:40 + 덤벨 쓰러스터 15개 (10kg × 2) × 4라운드 · 쉬지 않고 이어서 · 총 5.5km", "key": True},
+    {"k": "weights", "t": "상체 웨이트 30분", "d": "트레드밀 바로 다음 · 랫풀다운 또는 풀업 · 덤벨 프레스 · 레터럴 레이즈 · 컬 · 케이블 크런치 · 각 3세트"},
+], 5.5)}
+NO_WED_UPPER = {D(2026, 12, 9)}                  # upper weights moved to GYM_DAY that week
+
 days, weeks = {}, []
 for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.items()):
     label = week_label(monday)
     wknd = monday in WEEKEND
-    run_km = round(WED_KM[monday] + COMMUTE_KM * len(commute), 1)
+    extra = sum(v[1] for g, v in GYM_DAY.items() if monday <= g < monday + dt.timedelta(days=7))
+    run_km = round(WED_KM[monday] + COMMUTE_KM * len(commute) + extra, 1)
     weeks.append({"label": label, "start": monday.isoformat(), "concept": CONCEPT[monday], "recovery": recovery, "run_km": run_km,
-                  "run_note": "왕복 러닝 %d회 %skm + 수요일 %skm" % (len(commute), km(COMMUTE_KM * len(commute)), km(WED_KM[monday])) + (" + 주말 조깅" if wknd else ""),
+                  "run_note": "왕복 러닝 %d회 %skm + 수요일 %skm" % (len(commute), km(COMMUTE_KM * len(commute)), km(WED_KM[monday])) + (" + 금요일 트레드밀 %skm" % km(extra) if extra else "") + (" + 주말 조깅" if wknd else ""),
                   "bonus_km": round(COMMUTE_KM * len(bonus), 1)})
     for wd in range(7):
         d = monday + dt.timedelta(days=wd)
         items, kcal, carb = [], 2000, 200
-        if d in HOLIDAYS:
+        if d in GYM_DAY:
+            items = [dict(i) for i in GYM_DAY[d][0]]
+            kcal, carb = 2500, 320
+        elif d in HOLIDAYS:
             items.append({"k": "rest", "t": "휴무 · " + HOLIDAYS[d], "d": "대체 훈련 없음"})
         elif wd in HYROX:
             name, how = HYROX[wd]
@@ -119,7 +131,8 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
                 items.insert(1, {"k": "cycle", "t": "체육관 왕복 자전거 %skm" % km(COMMUTE_KM), "d": "갈 때 %skm · 올 때 %skm" % (km(COMMUTE_OUT), km(COMMUTE_BACK))})
         elif wd == 2:
             items.append({"k": "run", "t": wed_run, "d": "17:50 트랙 · " + wed_detail, "key": True})
-            items.append({"k": "weights", "t": "상체 웨이트 45분", "d": "22:30 헬스장 · 23:30까지"})
+            if d not in NO_WED_UPPER:
+                items.append({"k": "weights", "t": "상체 웨이트 45분", "d": "22:30 헬스장 · 23:30까지"})
             kcal, carb = 2500, 320
         elif wd == 5 and wknd:
             items.append({"k": "run", "t": "주말 조깅", "d": "심박 150 이하 · 평지 · 일요일에 뛰어도 돼요 · 못 뛰면 보충 없음", "wk": True})
