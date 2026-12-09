@@ -5,7 +5,12 @@ them to data/log.json and data/daily.json through the same GitHub API the site i
 
 Rules, so it never fights with what was typed on the site:
   * nothing before SINCE is touched
-  * a run:   ONE log entry per day. Its top numbers are the day's totals (distance, time, heart rate);
+  * a planned quality run (Tempo run, Time trial, Interval run): the main part and the jogging around it are
+             TWO entries, never one (the user, 2026-12-09: the main session's distance and pace must not be diluted by
+             the warm-up and cool-down). The main entry holds only the main part (its distance, time, pace, heart rate,
+             and 1 km splits as the result); a separate Jogging entry holds the warm-up and cool-down. Jogging is found
+             both as separate watch records and as slow laps at either end of the main record.
+  * other runs: ONE log entry per day. Its top numbers are the day's totals (distance, time, heart rate);
              when the watch has more than one record that day, each gets its own line in the workout text
              ("조깅 8.0km · 6:21/km"), and no overall pace is written, since it would mix a jog with sprints.
              Intervals (laps alternating fast and slow) are written the way the user writes them:
@@ -238,7 +243,201 @@ def day_fields(acts, laps_of, planned):
     return f
 
 
-def merge_runs(log, plan_days, acts, seen, laps_of):
+# ---------- a quality day: the main part and the jogging around it, as two entries ----------
+QUALITY = ('Tempo run', 'Time trial', 'Interval run')
+SYNCED = ('km', 'minutes', 'pace', 'avg_hr', 'max_hr', 'workout')    # what the split writes and may rewrite
+
+
+def interval_span(laps):
+    """(laps, first, end) of the alternating fast/slow stretch of an interval record (the one interval_text finds); else None."""
+    if not interval_text(laps):
+        return None
+    L = [lap for lap in laps if (lap.get('duration') or 0) > 0]
+    sp = [(lap.get('distance') or 0) / lap['duration'] for lap in L]
+    hi, lo = max(sp), min(sp)
+    fast = [x >= (hi + lo) / 2 for x in sp]
+    a = b = i = 0
+    while i < len(L):
+        if fast[i]:
+            j = i + 1
+            while j < len(L) and fast[j] != fast[j - 1]:
+                j += 1
+            if j - i > b - a:
+                a, b = i, j
+            i = j
+        else:
+            i += 1
+    return L, a, b
+
+
+def steady_span(laps):
+    """For a tempo or time-trial record: the laps at the main pace, leaving out slow laps at either end
+    (more than 15% slower than the main pace: a warm-up or cool-down jogged inside the same record)."""
+    L = [lap for lap in laps if (lap.get('duration') or 0) > 0 and (lap.get('distance') or 0) > 0]
+    if len(L) < 2:
+        return None
+    sp = [lap['distance'] / lap['duration'] for lap in L]
+    top = sorted(sp, reverse=True)[:max(1, len(sp) // 2)]
+    cut = 0.85 * median(top)
+    a, b = 0, len(L)
+    while a < b and sp[a] < cut:
+        a += 1
+    while b > a and sp[b - 1] < cut:
+        b -= 1
+    return (L, a, b) if b > a else None
+
+
+def piece(src, laps=None):
+    """Distance, time and heart rate of a whole watch record (src) or of some of its laps."""
+    if laps is None:
+        return {'dist': src.get('distance') or 0, 'dur': src.get('duration') or 0,
+                'hr': [(src['averageHR'], src.get('duration') or 1)] if src.get('averageHR') else [],
+                'max': [src['maxHR']] if src.get('maxHR') else [], 'laps': None}
+    return {'dist': sum(x.get('distance') or 0 for x in laps), 'dur': sum(x.get('duration') or 0 for x in laps),
+            'hr': [(x['averageHR'], x.get('duration') or 1) for x in laps if x.get('averageHR')],
+            'max': [x['maxHR'] for x in laps if x.get('maxHR')], 'laps': laps}
+
+
+def piece_fields(ps, with_pace=True):
+    dist, dur = sum(p['dist'] for p in ps), sum(p['dur'] for p in ps)
+    f = {}
+    if dist > 0:
+        f['km'] = num(dist / 1000, 2)
+    if dur > 0:
+        f['minutes'] = num(dur / 60, 1)
+    if with_pace and dist > 0 and dur > 0:
+        f['pace'] = clock(dur / (dist / 1000))
+    hr = [x for p in ps for x in p['hr']]
+    if hr:
+        f['avg_hr'] = int(round(sum(h * w for h, w in hr) / sum(w for _, w in hr)))
+    mx = [x for p in ps for x in p['max']]
+    if mx:
+        f['max_hr'] = int(round(max(mx)))
+    return f
+
+
+def km_splits(main):
+    """Time and pace, then '1km씩 4:24 · 4:23 ...' and each km's heart rate, when the main part is auto 1 km laps; else None."""
+    L = main['laps']
+    if not L or len(L) < 2 or not all(900 <= (x.get('distance') or 0) <= 1100 for x in L[:-1]) or (L[-1].get('distance') or 0) < 500:
+        return None
+    out = [clock(main['dur']) + ' · ' + per_km(main['dist'], main['dur']) + '/km',
+           '1km씩 ' + ' · '.join(per_km(x['distance'], x['duration']) for x in L)]
+    if all(x.get('averageHR') for x in L):
+        top = (' (최고 %d)' % int(round(max(main['max'])))) if main['max'] else ''
+        out.append('심박 ' + ' · '.join(str(int(round(x['averageHR']))) for x in L) + top)
+    return '\n'.join(out)
+
+
+def split_day(day, laps_of, planned):
+    """A quality day's records -> (main fields, main ids, jog fields or None, jog ids)."""
+    day = sorted(day, key=lambda x: x.get('startTimeLocal') or '')
+    spans = {aid(a): (interval_span(laps_of(a)) if planned == 'Interval run' else steady_span(laps_of(a))) for a in day}
+    long_ = [a for a in day if (a.get('distance') or 0) >= 1000] or day
+    if planned == 'Interval run' and any(spans[aid(a)] for a in day):
+        main_act = next(a for a in day if spans[aid(a)])
+    else:                                              # the fastest record is the main part, the slower ones are jogging
+        main_act = min(long_, key=lambda a: (a.get('duration') or 1e9) / max(a.get('distance') or 1, 1))
+    k = day.index(main_act)
+    before = [piece(a) for a in day[:k]]
+    after = [piece(a) for a in day[k + 1:]]
+    sp = spans[aid(main_act)]
+    if sp:
+        L, i, j = sp
+        main = piece(main_act, L[i:j])
+        if sum(x.get('distance') or 0 for x in L[:i]) >= 100:
+            before.append(piece(main_act, L[:i]))
+        if sum(x.get('distance') or 0 for x in L[j:]) >= 100:
+            after.insert(0, piece(main_act, L[j:]))
+    else:
+        main = piece(main_act, laps_of(main_act)) if laps_of(main_act) else piece(main_act)
+    iv = planned == 'Interval run' and bool(sp)
+    mf = piece_fields([main], with_pace=not iv)
+    d, t = main['dist'], main['dur']
+    if iv:
+        mf['workout'] = interval_text(main['laps']) or ''
+    elif planned == 'Time trial':
+        mf['workout'] = '%.1fkm 기록 측정 %s · %s/km' % (d / 1000, clock(t), per_km(d, t))
+    else:
+        mf['workout'] = '%.1fkm 지속주 · %s/km' % (d / 1000, per_km(d, t))
+    res = None if iv else km_splits(main)
+    if res:
+        mf['result'] = res
+    jog = before + after
+    jf = None
+    if jog and sum(p['dist'] for p in jog) >= 100:
+        jf = piece_fields(jog)
+        lines = []
+        for label, group in (('워밍업 조깅', before), ('쿨다운 조깅', after)):
+            for p in group:
+                if p['dist'] > 0 and p['dur'] > 0:
+                    lines.append('%s %.1fkm · %s/km' % (label, p['dist'] / 1000, per_km(p['dist'], p['dur'])))
+        jf['workout'] = '\n'.join(lines)
+    jog_ids = [aid(a) for a in day if a is not main_act]
+    if jf and not jog_ids:                             # the jogging was inside the main record
+        jog_ids = [aid(main_act)]
+    return mf, [aid(main_act)], jf, jog_ids
+
+
+def merge_quality(log, d, day, runs, planned, laps_of):
+    """Writes a quality day as a main entry plus a Jogging entry (see the rules at the top)."""
+    all_ids = {aid(a) for a in day}
+    linked = [e for e in runs if any(str(i) in all_ids for i in e.get('garmin') or [])]
+    mf, main_ids, jf, jog_ids = split_day(day, laps_of, planned)
+    had = {str(i) for e in linked for i in e.get('garmin') or []}
+    prev = [x for x in day if aid(x) in had]
+    was = split_day(prev, laps_of, planned)[0] if prev else {}   # what the sync wrote before, so its own result can be redone
+    main_e = (next((e for e in linked if e.get('session') == planned), None)
+              or next((e for e in runs if not e.get('garmin') and e.get('session') == planned), None)
+              or next((e for e in linked if e.get('session') != 'Jogging'), None))
+    jog_e = next((e for e in linked if e is not main_e and e.get('session') == 'Jogging'), None)
+
+    def put(e, f, owned):
+        for k in SYNCED:
+            if owned:
+                if k in f:
+                    e[k] = f[k]
+                else:
+                    e.pop(k, None)
+            elif k in f and empty(e.get(k)):
+                e[k] = f[k]
+        if 'result' in f and (empty(e.get('result')) or (owned and e.get('result') == was.get('result'))):
+            e['result'] = f['result']
+        e.pop('planned', None)
+
+    ids_in_log = {e.get('id') for e in log}
+
+    def new_id(cands):
+        for c in cands:
+            if 'g' + c not in ids_in_log:
+                return 'g' + c
+        return 'g' + cands[0] + 'j'
+
+    if main_e:
+        put(main_e, mf, bool(main_e.get('garmin')))
+        main_e['session'] = planned
+        main_e['garmin'] = main_ids
+    else:
+        main_e = {'id': new_id(main_ids), 'date': d, 'session': planned}
+        put(main_e, mf, True)
+        main_e['garmin'] = main_ids
+        log.append(main_e)
+        ids_in_log.add(main_e['id'])
+    if jf:
+        if jog_e:
+            put(jog_e, jf, bool(jog_e.get('garmin')))
+            jog_e['garmin'] = jog_ids
+        else:
+            jog_e = {'id': new_id(jog_ids), 'date': d, 'session': 'Jogging'}
+            put(jog_e, jf, True)
+            jog_e['garmin'] = jog_ids
+            log.insert(log.index(main_e) + 1, jog_e)   # shown right after the main part
+    elif jog_e and jog_e.get('garmin'):
+        log.remove(jog_e)
+    return '%s %s %skm' % (d, planned, mf.get('km')) + (' + Jogging %skm' % jf.get('km') if jf else '')
+
+
+def merge_runs(log, plan_days, acts, seen, laps_of, resplit=()):
     """Adds the watch's runs to the log: ONE entry per day, every record of the day written into it.
     Returns the lines to report."""
     notes = []
@@ -252,11 +451,18 @@ def merge_runs(log, plan_days, acts, seen, laps_of):
         if any(e.get('session') == 'Race' for e in entries):
             continue
         new = [a for a in day if aid(a) not in done]
-        if not new:
+        if not new and d not in resplit:
             continue
         ids = [aid(a) for a in new]
         runs = [e for e in entries if e.get('session') in RUNS]
         planned = session_for(plan_days.get(d))
+        if planned in QUALITY:
+            notes.append(merge_quality(log, d, day, runs, planned, laps_of))
+            for i in ids:
+                seen[i] = d
+            continue
+        if not new:
+            continue
         if not planned and any(e.get('session') == 'Run commute' for e in runs):
             planned = 'Run commute'
         pooled = next((e for e in runs if e.get('garmin')), None)
@@ -493,6 +699,7 @@ def main():
     ap.add_argument('--now', help='pretend it is this time (ISO), for tests')
     ap.add_argument('--dry', action='store_true', help='report only, save nothing')
     ap.add_argument('--inspect', help='print the laps of the runs on this date (YYYY-MM-DD) and stop; for working out new rules')
+    ap.add_argument('--resplit', default='', help='comma-separated dates whose quality run is written again as main + Jogging')
     ap.add_argument('--tokens-out', help='write the tokens here when Garmin replaced them during this run')
     a = ap.parse_args()
     now = datetime.fromisoformat(a.now).astimezone(TZ) if a.now else datetime.now(TZ)
@@ -505,6 +712,8 @@ def main():
     state.setdefault('seen', {})
     daily, _ = store.read('daily')
     start = max(SINCE, (now - timedelta(days=LOOKBACK)).strftime('%Y-%m-%d'))
+    if a.resplit:
+        start = max(SINCE, min([start] + [x for x in a.resplit.split(',') if x]))
     today = now.strftime('%Y-%m-%d')
 
     g = None
@@ -544,7 +753,7 @@ def main():
     def log_change(log):
         seen.clear()
         seen.update(state['seen'])                    # start again from the stored state on every retry
-        return merge_runs(log, plan.get('days', {}), acts, seen, laps_of) + merge_class_hr(log, acts, seen)
+        return merge_runs(log, plan.get('days', {}), acts, seen, laps_of, {x for x in a.resplit.split(',') if x}) + merge_class_hr(log, acts, seen)
 
     out += update(store, 'log', log_change)
     out += update(store, 'daily', lambda d: merge_sleep(d, sleeps, now))

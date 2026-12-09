@@ -13,6 +13,10 @@ on:
         description: 'print the laps of this date (YYYY-MM-DD) instead of syncing'
         required: false
         default: ''
+      resplit:
+        description: 'write the quality run of these dates (YYYY-MM-DD,...) again as main + Jogging'
+        required: false
+        default: ''
 
 permissions:
   contents: write               # save data/*.json
@@ -51,8 +55,9 @@ jobs:
           GARMINTOKENS: ${{ secrets.GARMIN_TOKENS }}
           GITHUB_TOKEN: ${{ github.token }}
           INSPECT: ${{ inputs.inspect }}
+          RESPLIT: ${{ inputs.resplit }}
           PYTHONPATH: ${{ runner.temp }}/garmin-libs
-        run: python tools/garmin_sync.py --tokens-out "$RUNNER_TEMP/garmin_tokens.json" ${INSPECT:+--inspect "$INSPECT"}
+        run: python tools/garmin_sync.py --tokens-out "$RUNNER_TEMP/garmin_tokens.json" ${INSPECT:+--inspect "$INSPECT"} ${RESPLIT:+--resplit "$RESPLIT"}
       - name: Keep the new login tokens
         # Garmin may replace the refresh token when it is used. Saving it back needs a token that may write
         # this repository's secrets (SECRET_WRITER); the workflow's own token is not allowed to.
