@@ -9,7 +9,7 @@
   const SHARE = true;
   const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const KEY = 'site.gh';
-  const VERSION = '1202g';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
+  const VERSION = '1210a';   // same value as version.txt and the ?v= on the pages; tools/bump.py changes all three
 
   // ---------- small helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -234,8 +234,11 @@
   const runLabels = (e) => { const t = ttOf(e); return t ? [ttName(t), t.jog ? `Jogging ${t.jog}km` : ''].filter(Boolean) : [runLabel(e)]; };
   const hyLabel = (e) => (e.session === 'Race' ? 'Hyrox Mini Race' : e.session === 'Functional Training' ? 'Hyrox Functional' : /^hyrox/i.test(e.session) ? e.session : `Hyrox ${e.session}`);
   // A Hyrox class day at HY5 (from 11/23) with no run that day: the trip there and back was by bike, 8.3 km.
+  // A plan day with "bike": false (rain: bus; a day off) never gets the bike ride, planned or counted.
   const CYCLE_KM = 8.3, CYCLE_FROM = '2026-11-23';
-  const cycled = (d, es) => d >= CYCLE_FROM && es.some((e) => kindOf(e) === 'hyrox' && e.session !== 'Race' && !ahead(e) && !e.deleted) && !es.some((e) => isRun(e) && !e.deleted);
+  const NOBIKE = new Set();
+  const noBike = (pl) => { Object.entries((pl && pl.days) || {}).forEach(([d, x]) => { if (x.bike === false) NOBIKE.add(d); }); return pl; };
+  const cycled = (d, es) => d >= CYCLE_FROM && !NOBIKE.has(d) && es.some((e) => kindOf(e) === 'hyrox' && e.session !== 'Race' && !ahead(e) && !e.deleted) && !es.some((e) => isRun(e) && !e.deleted);
   // One record per date: the daily row plus what was trained that day, by kind, as short text.
   function dayIndex(daily, log) {
     const ix = {}; const at = (d) => (ix[d] = ix[d] || { date: d, rec: null, log: [] });
@@ -408,7 +411,7 @@
   const MONTH0 = `${TODAY.slice(0, 8)}01`;
 
   async function hub() {
-    const [plan, log, daily] = await Promise.all([load('plan'), load('log').then(done), load('daily')]);
+    const [plan, log, daily] = await Promise.all([load('plan').then(noBike), load('log').then(done), load('daily')]);
     $('#hubDday').textContent = ddayText(dday(plan));
     $('#hubHyrox').textContent = `${hyroxCount(log, MONTH0, TODAY)}회`;
     $('#hubRun').textContent = `${runSum(log, MONTH0, TODAY).km.toFixed(1)}km`;
@@ -541,7 +544,7 @@
   }
 
   async function training() {
-    const [plan, daily] = await Promise.all([load('plan'), load('daily')]); let log = await load('log').then(done);
+    const [plan, daily] = await Promise.all([load('plan').then(noBike), load('daily')]); let log = await load('log').then(done);
     $('#goals').innerHTML = seasonBanner(plan);
     $('#goals').onclick = (ev) => { const b = ev.target.closest('.ss-tg'); if (b) b.setAttribute('aria-expanded', b.parentElement.classList.toggle('open')); };
     if ($('#goalList')) $('#goalList').innerHTML = `<ul class="sg">${plan.goals.map((g) => `<li><span class="l">${esc(g.label)}</span><b class="v num">${esc(g.value)}</b><span class="s">${nbs(g.sub)}</span></li>`).join('')}</ul>`;
@@ -666,7 +669,7 @@
   }
 
   async function planPage() {
-    const [plan, log, daily] = await Promise.all([load('plan'), load('log').then(done), load('daily')]);
+    const [plan, log, daily] = await Promise.all([load('plan').then(noBike), load('log').then(done), load('daily')]);
     if ($('#planDday')) $('#planDday').innerHTML = ddayBanner(plan);
     const recOf = Object.fromEntries(daily.map((r) => [r.date, r]));
     // what was actually done: a run as distance, pace, time and heart rate; anything else as its time and heart rate
@@ -796,7 +799,7 @@
   const fmtDate = (d) => { const x = parse(d); return `<b class="num">${x.getMonth() + 1}/${x.getDate()}</b>${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x.getDay()]}`; };
   async function logPage() {
     let all = await load('log'); let log = live(all); let filter = 'all'; let editing = null;
-    const planP = load('plan').catch(() => null);
+    const planP = load('plan').then(noBike).catch(() => null);
     const dayRec = {}; (await load('daily').catch(() => [])).forEach((r) => { dayRec[r.date] = r; });
     const form = $('#logForm'), list = $('#logList'), msg = $('#logMsg'); const f = form.elements;
     const search = $('#logSearch') || document.createElement('input'); let query = search.value.trim();   // (a page copy from before the search box existed)
@@ -893,7 +896,7 @@
         .map((it) => `<span class="p k-${planTone(it)} plan" title="계획 · ${esc(it.t)}"><span class="lf">${esc(planText(it))}</span><span class="ls">${SHORTK[planTone(it)]}</span></span>`).join('');
       // a class day with no run planned: the trip to the gym and back is by bike (shown until the day itself says so)
       const es = log.filter((e) => e.date === ds && !e.deleted);
-      const bike = ds >= CYCLE_FROM && day.items.some((it) => it.k === 'hyrox') && !day.items.some((it) => (it.k === 'commute' || it.k === 'run') && !it.opt) && !es.some(isRun) && !cycled(ds, es) && (filter === 'all' || filter === 'cycle');
+      const bike = ds >= CYCLE_FROM && day.bike !== false && day.items.some((it) => it.k === 'hyrox') && !day.items.some((it) => (it.k === 'commute' || it.k === 'run') && !it.opt) && !es.some(isRun) && !cycled(ds, es) && (filter === 'all' || filter === 'cycle');
       return chips + (bike ? `<span class="p k-cycle plan" title="계획 · 체육관까지 자전거 왕복"><span class="lf">Cycle ${CYCLE_KM}km</span><span class="ls">라이딩</span></span>` : ''); };
     // one day of the calendar: number, a chip per session (in the order they were done), a Cycle chip on a biked class day,
     // the start of Hyrox training and the end of the weight year, and that day's sleep and kcal together at the foot
@@ -1000,7 +1003,7 @@
 
   // Records: every day since the first record, newest first, with the form to add or fix a day.
   async function recordsPage() {
-    let daily = await load('daily'); const [plan, log] = await Promise.all([load('plan'), load('log').then(done)]); let body = await load('inbody');
+    let daily = await load('daily'); const [plan, log] = await Promise.all([load('plan').then(noBike), load('log').then(done)]); let body = await load('inbody');
     const form = $('#dayForm'), msg = $('#dayMsg'); const f = form.elements;
     const NUM = ['weight', 'kcal', 'carb', 'prot', 'fat'], TXT = ['bed', 'wake', 'note'], MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
     const OLD = { kcal: 2000, carb: 226, prot: 150, fat: 55 };          // the tracker's goals before this plan started

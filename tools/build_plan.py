@@ -101,21 +101,25 @@ RAIN = {D(2026, 12, 10): "비 · 버스 또는 자전거로 · 보충 없음"}
 
 # Weeks whose weekend jog is on Sunday because Saturday has no time (the user, 2026-12-10: Seoul from the morning on 12/12)
 JOG_SUNDAY = {D(2026, 12, 7)}
+# Days with no training at all, planned or not (the user, 2026-12-08: a work trip to Seoul on 12/7)
+NO_TRAINING = {D(2026, 12, 7): "서울대 출장 · 운동 없음"}
 
 days, weeks = {}, []
 for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.items()):
     label = week_label(monday)
     wknd = monday in WEEKEND
     extra = sum(v[1] for g, v in GYM_DAY.items() if monday <= g < monday + dt.timedelta(days=7))
-    commute = [wd for wd in commute if monday + dt.timedelta(days=wd) not in RAIN]
+    commute = [wd for wd in commute if monday + dt.timedelta(days=wd) not in RAIN and monday + dt.timedelta(days=wd) not in NO_TRAINING]
     run_km = round(WED_KM[monday] + COMMUTE_KM * len(commute) + extra, 1)
     weeks.append({"label": label, "start": monday.isoformat(), "concept": CONCEPT[monday], "recovery": recovery, "run_km": run_km,
-                  "run_note": "왕복 러닝 %d회 %skm + 수요일 %skm" % (len(commute), km(COMMUTE_KM * len(commute)), km(WED_KM[monday])) + (" + 금요일 트레드밀 %skm" % km(extra) if extra else "") + (" + 주말 조깅" if wknd else ""),
+                  "run_note": ("왕복 러닝 %d회 %skm + 수요일 %skm" % (len(commute), km(COMMUTE_KM * len(commute)), km(WED_KM[monday])) + (" + 금요일 트레드밀 %skm" % km(extra) if extra else "") + (" + 주말 조깅" if wknd else "")).replace("왕복 러닝 0회 0km + ", ""),
                   "bonus_km": round(COMMUTE_KM * len(bonus), 1)})
     for wd in range(7):
         d = monday + dt.timedelta(days=wd)
         items, kcal, carb = [], 2000, 200
-        if d in GYM_DAY:
+        if d in NO_TRAINING:
+            items.append({"k": "rest", "t": "운동 없음", "d": NO_TRAINING[d]})
+        elif d in GYM_DAY:
             items = [dict(i) for i in GYM_DAY[d][0]]
             kcal, carb = 2500, 320
         elif d in HOLIDAYS:
@@ -162,6 +166,8 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
             carb += 50
         # protein 140 g a day, about twice body weight (the user, 2026-12-01; was 155): the 15 g go to carbs, kcal unchanged
         days[d.isoformat()] = {"week": label, "items": items, "kcal": kcal, "carb": carb + 15, "prot": 140, "fat": 65}
+        if d in RAIN or d in NO_TRAINING:             # the site must not count a bike ride to the gym that day
+            days[d.isoformat()]["bike"] = False
 
 plan = {
     "updated": "2026-12-02",
