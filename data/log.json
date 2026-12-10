@@ -1660,6 +1660,11 @@
   "minutes": 30,
   "workout": "For time\n#1  1000m Run · 200m Farmer's Carry\n#2  1000m Row · 120 DB Reverse Lunge\n#3  1000m Ski · 100 Wall Ball Shot",
   "result": "약 30분\n순서는 #2 → #3 → #1 (Row + 런지 → Ski + 월볼 → Run + 파머스)\n월볼 9kg · 런지 DB 30kg × 1 (목 뒤에 얹고) · 파머스 KB 32kg × 2 (프로 무게 첫 시도)\nRun은 무동력 트레드밀 시속 11–12km (5:00–5:27/km)",
-  "notes": "왼쪽 종아리 쥐날 것 같은 느낌\n비 왔지만 자전거로 왕복"
+  "notes": "왼쪽 종아리 쥐날 것 같은 느낌\n비 왔지만 자전거로 왕복",
+  "avg_hr": 163,
+  "max_hr": 187,
+  "garmin": [
+   "25350635947"
+  ]
  }
 ]
