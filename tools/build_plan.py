@@ -97,7 +97,8 @@ GYM_DAY = {D(2026, 12, 11): ([
 NO_WED_UPPER = {D(2026, 12, 9)}                  # upper weights moved to GYM_DAY that week
 
 # Rainy days: the round-trip run is skipped, no make-up, and the gym is reached by bus or bike (the user's rule, 2026-11-25)
-RAIN = {D(2026, 12, 10): "비 · 버스 또는 자전거로 · 보충 없음"}
+RAIN = {D(2026, 12, 10): "비 · 보충 없음"}
+RAIN_BIKED = {D(2026, 12, 10)}                   # rode the bike there and back anyway (the user, 2026-12-10)
 
 # Weeks whose weekend jog is on Sunday because Saturday has no time (the user, 2026-12-10: Seoul from the morning on 12/12)
 JOG_SUNDAY = {D(2026, 12, 7)}
@@ -140,7 +141,7 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
                 kcal, carb = 2500, 320
             elif wd in bonus:
                 items.append({"k": "commute", "t": "체육관 왕복 러닝 %skm" % km(COMMUTE_KM), "d": "보너스 · 컨디션 좋은 날만, 아니면 자전거", "opt": True})
-            if d not in RAIN and not any(i["k"] == "commute" for i in items):     # no round-trip run: the class day is biked there and back
+            if (d not in RAIN or d in RAIN_BIKED) and not any(i["k"] == "commute" for i in items):     # no round-trip run: the class day is biked there and back
                 items.insert(1, {"k": "cycle", "t": "체육관 왕복 자전거 %skm" % km(COMMUTE_KM), "d": "갈 때 %skm · 올 때 %skm" % (km(COMMUTE_OUT), km(COMMUTE_BACK))})
         elif wd == 2:
             items.append({"k": "run", "t": wed_run, "d": "17:50 트랙 · " + wed_detail, "key": True})
@@ -166,7 +167,7 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
             carb += 50
         # protein 140 g a day, about twice body weight (the user, 2026-12-01; was 155): the 15 g go to carbs, kcal unchanged
         days[d.isoformat()] = {"week": label, "items": items, "kcal": kcal, "carb": carb + 15, "prot": 140, "fat": 65}
-        if d in RAIN or d in NO_TRAINING:             # the site must not count a bike ride to the gym that day
+        if (d in RAIN and d not in RAIN_BIKED) or d in NO_TRAINING:             # the site must not count a bike ride to the gym that day
             days[d.isoformat()]["bike"] = False
 
 plan = {
