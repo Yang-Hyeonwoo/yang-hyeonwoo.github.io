@@ -96,11 +96,18 @@ GYM_DAY = {D(2026, 12, 11): ([
 ], 5.5)}
 NO_WED_UPPER = {D(2026, 12, 9)}                  # upper weights moved to GYM_DAY that week
 
+# Rainy days: the round-trip run is skipped, no make-up, and the gym is reached by bus or bike (the user's rule, 2026-11-25)
+RAIN = {D(2026, 12, 10): "비 · 버스 또는 자전거로 · 보충 없음"}
+
+# Weeks whose weekend jog is on Sunday because Saturday has no time (the user, 2026-12-10: Seoul from the morning on 12/12)
+JOG_SUNDAY = {D(2026, 12, 7)}
+
 days, weeks = {}, []
 for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.items()):
     label = week_label(monday)
     wknd = monday in WEEKEND
     extra = sum(v[1] for g, v in GYM_DAY.items() if monday <= g < monday + dt.timedelta(days=7))
+    commute = [wd for wd in commute if monday + dt.timedelta(days=wd) not in RAIN]
     run_km = round(WED_KM[monday] + COMMUTE_KM * len(commute) + extra, 1)
     weeks.append({"label": label, "start": monday.isoformat(), "concept": CONCEPT[monday], "recovery": recovery, "run_km": run_km,
                   "run_note": "왕복 러닝 %d회 %skm + 수요일 %skm" % (len(commute), km(COMMUTE_KM * len(commute)), km(WED_KM[monday])) + (" + 금요일 트레드밀 %skm" % km(extra) if extra else "") + (" + 주말 조깅" if wknd else ""),
@@ -120,20 +127,27 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
             if d == FIRST_DAY:
                 items[-1]["first"] = True
             kcal, carb = 2300, 270
-            if d in RUN_REST:
+            if d in RAIN:
+                items.append({"k": "rest", "t": "왕복 러닝 쉬기", "d": RAIN[d]})
+            elif d in RUN_REST:
                 items.append({"k": "rest", "t": "러닝 쉬기", "d": RUN_REST[d]})
             elif wd in commute:
                 items.append({"k": "commute", "t": "체육관 왕복 러닝 %skm" % km(COMMUTE_KM), "d": "갈 때 %skm · 올 때 %skm · 심박 150 이하" % (km(COMMUTE_OUT), km(COMMUTE_BACK)) + (" · 끝에 " + STRIDES if wd == 0 else "")})
                 kcal, carb = 2500, 320
             elif wd in bonus:
                 items.append({"k": "commute", "t": "체육관 왕복 러닝 %skm" % km(COMMUTE_KM), "d": "보너스 · 컨디션 좋은 날만, 아니면 자전거", "opt": True})
-            if not any(i["k"] == "commute" for i in items):     # no round-trip run: the class day is biked there and back
+            if d not in RAIN and not any(i["k"] == "commute" for i in items):     # no round-trip run: the class day is biked there and back
                 items.insert(1, {"k": "cycle", "t": "체육관 왕복 자전거 %skm" % km(COMMUTE_KM), "d": "갈 때 %skm · 올 때 %skm" % (km(COMMUTE_OUT), km(COMMUTE_BACK))})
         elif wd == 2:
             items.append({"k": "run", "t": wed_run, "d": "17:50 트랙 · " + wed_detail, "key": True})
             if d not in NO_WED_UPPER:
                 items.append({"k": "weights", "t": "상체 웨이트 45분", "d": "22:30 헬스장 · 23:30까지"})
             kcal, carb = 2500, 320
+        elif wd == 5 and wknd and monday in JOG_SUNDAY:
+            items.append({"k": "free", "t": "휴식", "d": "주말 조깅은 일요일로", "opt": True})
+        elif wd == 6 and wknd and monday in JOG_SUNDAY:
+            items.append({"k": "run", "t": "주말 조깅", "d": "심박 150 이하 · 평지 · 못 뛰면 보충 없음", "wk": True})
+            kcal, carb = 2300, 270
         elif wd == 5 and wknd:
             items.append({"k": "run", "t": "주말 조깅", "d": "심박 150 이하 · 평지 · 일요일에 뛰어도 돼요 · 못 뛰면 보충 없음", "wk": True})
             kcal, carb = 2300, 270
