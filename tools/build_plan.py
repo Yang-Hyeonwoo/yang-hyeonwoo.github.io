@@ -84,16 +84,16 @@ NO_CORE = {D(2026, 11, 23), D(2026, 11, 24)}     # days the hanging leg raises w
 # cramping after the mileage jump of 11/25-11/29; rest Mon-Tue and save the legs for Wednesday's 5 km test).
 # Targets set after the fact to match what the day turned out to be (the user, 2026-11-30: that weekend was for running,
 # not rest): a long run day eats like a run-commute day, an easy jog like a Hyrox day.
-KCAL_SET = {D(2026, 11, 28): (2500, 320), D(2026, 11, 29): (2300, 270)}
+KCAL_SET = {D(2026, 11, 28): (2500, 320), D(2026, 11, 29): (2300, 270), D(2026, 12, 11): (2300, 270)}
 RUN_REST = {D(2026, 11, 30): "발바닥 족저근막 전조 · 왼쪽 종아리 회복 · 체육관은 자전거로",
             D(2026, 12, 1): "발바닥·종아리 회복 · 수요일 5km 기록 측정 준비"}
 
 # HY5 closed on Fri 12/11: that day is a gym session instead, and Wednesday's upper weights move to it (the user, 2026-12-08:
 # too tired after the Wednesday run to lift the same night; little running that week, so Friday adds a treadmill brick).
 GYM_DAY = {D(2026, 12, 11): ([
-    {"k": "run", "t": "트레드밀 브릭 1km × 4", "d": "HY5 휴무 · 헬스장 · 조깅 1.5km 워밍업 → 1km 4:40 + 덤벨 쓰러스터 15개 (10kg × 2) × 4라운드 · 쉬지 않고 이어서 · 총 5.5km", "key": True},
-    {"k": "weights", "t": "상체 웨이트 30분", "d": "트레드밀 바로 다음 · 랫풀다운 또는 풀업 · 덤벨 프레스 · 레터럴 레이즈 · 컬 · 케이블 크런치 · 각 3세트"},
-], 5.5)}
+    # 2026-12-11: left calf tight after the 12/10 Single (curved treadmill + lunges), so no running that day: rowing instead
+    {"k": "weights", "t": "로잉 브릭 1km × 4 + 상체 웨이트 30분", "d": "HY5 휴무 · 헬스장 · 종아리 당김으로 러닝 대신 로잉 · 로잉 1km 3:50 (500m 1:55) + 덤벨 쓰러스터 15개 (10kg × 2) × 4라운드 (로잉머신이 없으면 실내 사이클 4분 세게) → 랫풀다운 또는 풀업 · 덤벨 프레스 · 레터럴 레이즈 · 컬 · 케이블 크런치 · 각 3세트", "key": True},
+], 0)}
 NO_WED_UPPER = {D(2026, 12, 9)}                  # upper weights moved to GYM_DAY that week
 
 # Rainy days: the round-trip run is skipped, no make-up, and the gym is reached by bus or bike (the user's rule, 2026-11-25)
