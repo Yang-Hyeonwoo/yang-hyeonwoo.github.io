@@ -1666,5 +1666,13 @@
   "garmin": [
    "25350635947"
   ]
+ },
+ {
+  "date": "2026-12-11",
+  "session": "Weight Training",
+  "format": "Upper",
+  "workout": "Pull-Up · 맨몸 × 8, 6, 6\nDumbbell Chest Press · 23kg × 11, 10, 10, 9\nSeated Cable Row · 160lb × 10, 10, 10\nDumbbell OHP · 21kg × 10, 8, 7\nArm Curl Machine · 15kg × 18, 13, 11\nLateral Raise Machine · 30kg × 13, 11, 11",
+  "notes": "HY5 휴무 · 전날 Single WOD 다음 날 · 종아리 당김으로 러닝 없음\nDumbbell Chest Press: 4×10 되면 25kg\nSeated Cable Row: 3×12 되면 한 칸\nDumbbell OHP: 3×10 되면 23kg\nArm Curl Machine: 첫 세트 18개 · 다음엔 17.5kg (없으면 20kg)\nLateral Raise Machine: 4×15 되면 한 칸",
+  "id": "w1211"
  }
 ]
