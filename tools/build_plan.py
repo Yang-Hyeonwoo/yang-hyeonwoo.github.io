@@ -91,8 +91,9 @@ RUN_REST = {D(2026, 11, 30): "발바닥 족저근막 전조 · 왼쪽 종아리 
 # HY5 closed on Fri 12/11: that day is a gym session instead, and Wednesday's upper weights move to it (the user, 2026-12-08:
 # too tired after the Wednesday run to lift the same night; little running that week, so Friday adds a treadmill brick).
 GYM_DAY = {D(2026, 12, 11): ([
-    # 2026-12-11: left calf tight after the 12/10 Single (curved treadmill + lunges), so no running that day: rowing instead
-    {"k": "weights", "t": "로잉 브릭 1km × 4 + 상체 웨이트 30분", "d": "HY5 휴무 · 헬스장 · 종아리 당김으로 러닝 대신 로잉 · 로잉 1km 3:50 (500m 1:55) + 덤벨 쓰러스터 15개 (10kg × 2) × 4라운드 (로잉머신이 없으면 실내 사이클 4분 세게) → 랫풀다운 또는 풀업 · 덤벨 프레스 · 레터럴 레이즈 · 컬 · 케이블 크런치 · 각 3세트", "key": True},
+    # 2026-12-11: left calf tight after the 12/10 Single, and the gym has no rower: upper body only, bike optional
+    {"k": "weights", "t": "상체 웨이트 50분", "d": "HY5 휴무 · 헬스장 · 종아리 당김으로 러닝 없음 · 풀업 또는 랫풀다운 4×6–8 · 덤벨 벤치프레스 4×8–10 · 시티드 케이블 로우 3×10–12 · 덤벨 숄더프레스 3×8–10 · 컬 + 케이블 푸시다운 3×12 · 레터럴 레이즈 3×15 · 케이블 크런치 + 행잉 니 레이즈 3세트", "key": True},
+    {"k": "free", "t": "실내 사이클 15분", "d": "종아리가 괜찮을 때만 · 1분 세게 + 1분 천천히 × 6", "opt": True},
 ], 0)}
 NO_WED_UPPER = {D(2026, 12, 9)}                  # upper weights moved to GYM_DAY that week
 
