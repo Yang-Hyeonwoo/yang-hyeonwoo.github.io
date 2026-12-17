@@ -1764,6 +1764,11 @@
   "minutes": 45,
   "workout": "Strength · 5 sets (rest as you need)\n  7 Heavy KB Deadlift on the Plate (unbroken)\n  Max m Farmer's Carry (10m repeat)\nInterval · 6 sets any machine\n  1 min On\n  2 min Off",
   "result": "KB 데드리프트 (원판 위) 32kg × 2 · 7개 × 5세트\n파머스 캐리 32kg × 2\nInterval은 무동력 트레드밀 러닝 · 1분마다 300–320m (3:08–3:20/km · 18.0–19.2 km/h)",
-  "notes": "가민 유산소 기록은 첫 러닝 1분이 끝난 뒤 시작 · 심박에 1세트가 빠짐\n전날 새벽 1시 트랙 인터벌 다음 날"
+  "notes": "가민 유산소 기록은 첫 러닝 1분이 끝난 뒤 시작 · 심박에 1세트가 빠짐\n전날 새벽 1시 트랙 인터벌 다음 날",
+  "avg_hr": 153,
+  "max_hr": 178,
+  "garmin": [
+   "25422217643"
+  ]
  }
 ]
