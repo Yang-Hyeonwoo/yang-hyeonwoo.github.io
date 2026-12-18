@@ -1770,5 +1770,15 @@
   "garmin": [
    "25422217643"
   ]
+ },
+ {
+  "id": "p1218",
+  "date": "2026-12-18",
+  "session": "Hyrox Single",
+  "format": "AMRAP",
+  "minutes": 30,
+  "workout": "3 × AMRAP 10 min · start & every 2 min\n#1  Max m Row (10 Burpee over the Row)\n#2  Max m Ski (15 Wall Ball Shot)\n#3  Max m Run (20m Sandbag Lunge)",
+  "result": "Ski 1,770m · Run 780m · Row 1,220m (총 3,770m)\n순서는 Ski → Run → Row\n월볼 9kg · 샌드백 30kg\nRun은 무동력 트레드밀",
+  "notes": "퍼포먼스 괜찮았음 · 러닝이 조금 아쉬움\n밤잠 5시간 + 낮잠 1시간 · 고강도 4일째"
  }
 ]
