@@ -1785,5 +1785,15 @@
   "garmin": [
    "25431991602"
   ]
+ },
+ {
+  "id": "p1221",
+  "date": "2026-12-21",
+  "session": "Hyrox Training",
+  "format": "EMOM",
+  "minutes": 24,
+  "workout": "EMOM 24 min\n#1  15 cal Ski\n#2  Max alt. DB Snatch\n#3  Rest\n#4  15 1DB Thruster\n#5  Max Double Wave (battle rope)\n#6  Rest",
+  "result": "Ski 15 cal · 매 라운드 50–52초\nDB 20kg (스내치 · 쓰러스터)",
+  "notes": "배틀로프가 제일 힘듦 · 죽을 뻔\n주말 휴식 후 · 전날 8시간 수면"
  }
 ]
