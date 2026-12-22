@@ -67,7 +67,7 @@ CONCEPT = {
     D(2026, 11, 30): "월·화 러닝 쉬고 발바닥·종아리 회복 · 수요일 5km 기록 측정에 집중 · 주말 조깅 시작",
     D(2026, 12, 7): "4:25 6km 지속주로 시작 · 프로 무게에 익숙해지기 · 왕복 러닝 주 2회",
     D(2026, 12, 14): "1km 인터벌 6번 · 화요일 왕복 러닝 보너스 시작",
-    D(2026, 12, 21): "회복 주 · 러닝 거리 절반으로 줄이기 · 연말 컨디션 지키기",
+    D(2026, 12, 21): "회복 주 · Single은 화요일로 · 목요일 쉬고 금요일 크리스마스 조깅 12.25km",
     D(2026, 12, 28): "지속주 7km로 늘리고 5초 빠르게 · 연휴에도 수요일 훈련 지키기",
     D(2027, 1, 4): "400m 12번으로 스피드 자극 · 왕복 러닝 주 2회 유지",
     D(2027, 1, 11): "4:15 8km 지속주로 오래 버티는 힘 기르기 · 왕복 러닝 주 2회 유지",
@@ -104,22 +104,44 @@ RAIN_BIKED = {D(2026, 12, 10)}                   # rode the bike there and back 
 # Weeks whose weekend jog is on Sunday because Saturday has no time (the user, 2026-12-10: Seoul from the morning on 12/12)
 JOG_SUNDAY = {D(2026, 12, 7)}
 # Days with no training at all, planned or not (the user, 2026-12-08: a work trip to Seoul on 12/7)
-NO_TRAINING = {D(2026, 12, 7): "서울대 출장 · 운동 없음"}
+NO_TRAINING = {D(2026, 12, 7): "서울대 출장 · 운동 없음",
+               D(2026, 12, 24): "저녁 약속 · 23:00 KTX로 서울 · 금요일 아침 조깅 준비물 미리 챙기기"}
+# Days whose plan was rewritten by hand: (items, kcal, carb, run km added to the week, note for the week's run line).
+# The week of 12/21 moved around (the user, 2026-12-22): HY5 has no Friday class, so the Single is on Tuesday; Thursday
+# evening is taken; Christmas morning is a 12.25 km group jog in Seoul on about 5 hours of sleep.
+DAY_SET = {
+    D(2026, 12, 22): ([
+        {"k": "hyrox", "t": "Hyrox Training · Single", "d": "17:50 · 전력 · 금요일 수업이 없어 화요일로", "key": True},
+        {"k": "cycle", "t": "체육관 왕복 자전거 8.3km", "d": "갈 때 4km · 올 때 4.3km"},
+    ], 2300, 270, 0, None),
+    D(2026, 12, 23): ([
+        {"k": "run", "t": "조깅 5km + " + STRIDES, "d": "17:50 트랙 · 회복 주 · 심박 150 이하 · " + STRIDE_HOW + " · 총 7km", "key": True},
+        {"k": "weights", "t": "상체 웨이트 45분", "d": "22:30 헬스장 · 월·화에 미는 동작이 많았으니 당기기 위주 · 프레스는 가볍게"},
+    ], 2500, 320, 0, None),
+    D(2026, 12, 25): ([
+        {"k": "run", "t": "크리스마스 조깅 12.25km", "d": "09:00 여의나루역 집결 · 6:00–6:30/km · 잠이 짧아 심박보다 대화 가능한 강도 기준 · 발바닥·종아리 당기면 바로 끊기", "key": True},
+    ], 2500, 320, 12.25, "금요일 크리스마스 조깅 12.25km"),
+}
 
 days, weeks = {}, []
 for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.items()):
     label = week_label(monday)
     wknd = monday in WEEKEND
     extra = sum(v[1] for g, v in GYM_DAY.items() if monday <= g < monday + dt.timedelta(days=7))
+    set_days = [v for g, v in sorted(DAY_SET.items()) if monday <= g < monday + dt.timedelta(days=7)]
+    extra_set = sum(v[3] for v in set_days)
     commute = [wd for wd in commute if monday + dt.timedelta(days=wd) not in RAIN and monday + dt.timedelta(days=wd) not in NO_TRAINING]
-    run_km = round(WED_KM[monday] + COMMUTE_KM * len(commute) + extra, 1)
+    run_km = round(WED_KM[monday] + COMMUTE_KM * len(commute) + extra + extra_set, 1)
     weeks.append({"label": label, "start": monday.isoformat(), "concept": CONCEPT[monday], "recovery": recovery, "run_km": run_km,
-                  "run_note": ("왕복 러닝 %d회 %skm + 수요일 %skm" % (len(commute), km(COMMUTE_KM * len(commute)), km(WED_KM[monday])) + (" + 금요일 트레드밀 %skm" % km(extra) if extra else "") + (" + 주말 조깅" if wknd else "")).replace("왕복 러닝 0회 0km + ", ""),
+                  "run_note": ("왕복 러닝 %d회 %skm + 수요일 %skm" % (len(commute), km(COMMUTE_KM * len(commute)), km(WED_KM[monday])) + (" + 금요일 트레드밀 %skm" % km(extra) if extra else "") + "".join(" + " + v[4] for v in set_days if v[4]) + (" + 주말 조깅" if wknd else "")).replace("왕복 러닝 0회 0km + ", ""),
                   "bonus_km": round(COMMUTE_KM * len(bonus), 1)})
     for wd in range(7):
         d = monday + dt.timedelta(days=wd)
         items, kcal, carb = [], 2000, 200
-        if d in NO_TRAINING:
+        if d in DAY_SET:
+            items = [dict(i) for i in DAY_SET[d][0]]
+            kcal, carb = DAY_SET[d][1], DAY_SET[d][2]
+        elif d in NO_TRAINING:
             items.append({"k": "rest", "t": "운동 없음", "d": NO_TRAINING[d]})
         elif d in GYM_DAY:
             items = [dict(i) for i in GYM_DAY[d][0]]
@@ -172,7 +194,7 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
             days[d.isoformat()]["bike"] = False
 
 plan = {
-    "updated": "2026-12-02",
+    "updated": "2026-12-22",
     "race": {"name": "HYROX Incheon", "division": "Pro Single", "date": "2027-05-14",      # Pro Single is on Friday (the user, 2026-11-28)
              "date_note": "5/14 Fri · Pro Single 출전"},
     "goals": [
