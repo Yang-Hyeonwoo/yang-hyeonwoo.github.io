@@ -1809,6 +1809,11 @@
   "workout": "For Time\n시작과 각 스테이션 후 500m 머신 (총 6회)\n50 Wall Ball Shot\n50 Sled Drag\n50 Burpee to Plate\n50 Sandbag Reverse Lunge\n50 Push-up",
   "result": "총 29:29\n머신은 전부 런 500m × 6 (3km · 무동력 트레드밀)\n월볼 9kg · 25/25\n슬레드 드래그 약 182kg (150kg + 35lb 원판 2장) · 풀이 아니라 드래그라 프로 무게보다 무겁게\n샌드백 30kg",
   "notes": "버피가 제일 고역\n금요일 수업이 없어 화요일에 Single · 가민은 늦게 켬\n오른쪽 어깨 통증 (어제 스내치·쓰러스터 → 오늘 푸시업 후 심해짐) · 레그 레이즈 생략",
-  "minutes": 29.5
+  "minutes": 29.5,
+  "avg_hr": 166,
+  "max_hr": 195,
+  "garmin": [
+   "25470749889"
+  ]
  }
 ]
