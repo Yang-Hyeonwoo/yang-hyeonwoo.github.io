@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "race": {
   "name": "HYROX Incheon",
   "division": "Pro Single",
@@ -163,8 +163,8 @@
    "start": "2026-12-21",
    "concept": "회복 주 · Single은 화요일로 · 목요일 쉬고 금요일 크리스마스 조깅 12.25km",
    "recovery": true,
-   "run_km": 27.6,
-   "run_note": "왕복 러닝 1회 8.3km + 수요일 7km + 금요일 크리스마스 조깅 12.25km",
+   "run_km": 19.2,
+   "run_note": "수요일 7km + 금요일 크리스마스 조깅 12.25km",
    "bonus_km": 0.0
   },
   {
@@ -752,13 +752,13 @@
      "key": false
     },
     {
-     "k": "commute",
-     "t": "체육관 왕복 러닝 8.3km",
-     "d": "갈 때 4km · 올 때 4.3km · 심박 150 이하 · 끝에 200m 빠르게 4번"
+     "k": "cycle",
+     "t": "체육관 왕복 자전거 8.3km",
+     "d": "갈 때 4km · 올 때 4.3km"
     }
    ],
-   "kcal": 2500,
-   "carb": 335,
+   "kcal": 2300,
+   "carb": 285,
    "prot": 140,
    "fat": 65
   },

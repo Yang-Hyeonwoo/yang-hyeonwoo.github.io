@@ -34,7 +34,7 @@ WEEKS = {
     D(2026, 11, 30): ([3], [], "5km 기록 측정", "트랙 12.5바퀴 · 앞뒤 조깅 2km씩 · 총 9km · 이 기록으로 모든 페이스를 다시 맞춰요 · 발바닥이나 종아리가 아프면 측정은 다음 주로", False),
     D(2026, 12, 7): ([0, 3], [], "4:25 6km 지속주", "10km 기록보다 빠르게 · 400m 1:46 · 앞뒤 조깅 2km씩 · 총 10km", False),
     D(2026, 12, 14): ([0, 3], [1], "4:05 1000/400 × 6", "1km 4:05 (400m 1:38) · 회복은 400m 조깅 · 앞뒤 조깅 1.5km씩 · 총 11km", False),
-    D(2026, 12, 21): ([0], [], "조깅 5km + " + STRIDES, "회복 주 · 가볍게 · 총 7km", True),
+    D(2026, 12, 21): ([], [], "조깅 5km + " + STRIDES, "회복 주 · 가볍게 · 총 7km", True),
     D(2026, 12, 28): ([0, 3], [1], "4:20 7km 지속주", "400m 1:44 · 앞뒤 조깅 1.5km씩 · 총 10km · 끝까지 같은 페이스", False),
     D(2027, 1, 4): ([0, 3], [1], "3:55 400/200 × 12", "400m 94초 · 회복은 200m 조깅 · 앞뒤 조깅 1.5km씩 · 총 10km", False),
     D(2027, 1, 11): ([0, 3], [1], "4:15 8km 지속주", "400m 1:42 · 앞뒤 조깅 1.5km씩 · 총 11km · 끝까지 같은 페이스", False),
@@ -108,7 +108,7 @@ NO_TRAINING = {D(2026, 12, 7): "서울대 출장 · 운동 없음",
                D(2026, 12, 24): "저녁 약속 · 23:00 KTX로 서울 · 금요일 아침 조깅 준비물 미리 챙기기"}
 # Days whose plan was rewritten by hand: (items, kcal, carb, run km added to the week, note for the week's run line).
 # The week of 12/21 moved around (the user, 2026-12-22): HY5 has no Friday class, so the Single is on Tuesday; Thursday
-# evening is taken; Christmas morning is a 12.25 km group jog in Seoul on about 5 hours of sleep.
+# evening is taken; Monday and Tuesday were biked there and back, not run (the user, 2026-12-23); Christmas morning is a 12.25 km group jog in Seoul on about 5 hours of sleep.
 DAY_SET = {
     D(2026, 12, 22): ([
         {"k": "hyrox", "t": "Hyrox Training · Single", "d": "17:50 · 전력 · 금요일 수업이 없어 화요일로", "key": True},
@@ -194,7 +194,7 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
             days[d.isoformat()]["bike"] = False
 
 plan = {
-    "updated": "2026-12-22",
+    "updated": "2026-12-23",
     "race": {"name": "HYROX Incheon", "division": "Pro Single", "date": "2027-05-14",      # Pro Single is on Friday (the user, 2026-11-28)
              "date_note": "5/14 Fri · Pro Single 출전"},
     "goals": [
