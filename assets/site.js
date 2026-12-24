@@ -235,7 +235,7 @@
   const hyLabel = (e) => (e.session === 'Race' ? 'Hyrox Mini Race' : e.session === 'Functional Training' ? 'Hyrox Functional' : /^hyrox/i.test(e.session) ? e.session : `Hyrox ${e.session}`);
   // A Hyrox class day at HY5 (from 11/23) with no run that day: the trip there and back was by bike, 8.3 km.
   // A plan day with "bike": false (rain: bus; a day off) never gets the bike ride, planned or counted.
-  const CYCLE_KM = 8.3, CYCLE_FROM = '2026-11-23', CYCLE_TO = '2026-12-27';     // from 12/28: HyRun, by bus
+  const CYCLE_KM = 8.3, CYCLE_FROM = '2026-11-23', CYCLE_TO = '2026-12-22';     // last HY5 day; after it: Seoul, then HyRun by bus
   const NOBIKE = new Set();
   const noBike = (pl) => { Object.entries((pl && pl.days) || {}).forEach(([d, x]) => { if (x.bike === false) NOBIKE.add(d); }); return pl; };
   const cycled = (d, es) => d >= CYCLE_FROM && d <= CYCLE_TO && !NOBIKE.has(d) && es.some((e) => kindOf(e) === 'hyrox' && e.session !== 'Race' && !ahead(e) && !e.deleted) && !es.some((e) => isRun(e) && !e.deleted);
@@ -428,7 +428,7 @@
   // which log session a plan item most likely becomes, so "기록" can open the form already filled in
   const HX = { 1: 'Functional Training', 2: 'Hyrox Double', 4: 'Interval', 5: 'Hyrox Single' };
   function sessionFor(it, d) {
-    if (it.k === 'hyrox') return d >= '2026-12-28' ? 'Hyrox Training' : HX[parse(d).getDay()] || 'Functional Training';     // HyRun from 12/28
+    if (it.k === 'hyrox') return d >= '2026-12-27' ? 'Hyrox Training' : HX[parse(d).getDay()] || 'Functional Training';     // HyRun from 12/28
     if (it.k === 'commute') return 'Jogging';
     if (it.k === 'weights') return 'Weight Training~Upper Body';
     if (it.k === 'run') return /기록 측정/.test(it.t) ? 'Time trial' : /지속주|연속/.test(it.t) ? 'Tempo run' : /×|세트/.test(it.t) ? 'Interval run' : /조깅/.test(it.t) ? 'Jogging' : 'Interval run';
