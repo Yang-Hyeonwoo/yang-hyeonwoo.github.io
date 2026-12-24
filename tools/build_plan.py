@@ -55,6 +55,8 @@ WED_KM = {D(2026, 11, 23): 10, D(2026, 11, 30): 9, D(2026, 12, 7): 10, D(2026, 1
 HYRUN_FROM = D(2026, 12, 28)
 LONG_KM = {D(2026, 12, 28): 10, D(2027, 1, 4): 10, D(2027, 1, 11): 12, D(2027, 1, 18): 12, D(2027, 1, 25): 8}
 HYRUN_CLOSED = {D(2027, 1, 30): "하이런 휴관 · 매달 마지막 토요일"}
+# Weeks whose run line is written by hand because DAY_SET moved the quality run.
+RUN_NOTE = {D(2026, 12, 28): "수요일 12km + 일요일 롱런 10km"}
 
 # Running paces, oldest first. Add a row whenever they are re-set (5 km test, a race, a clear change in feel).
 # First row from the 12/2 5 km test (21:29, ~VDOT 46; strong last km, so a little was left). Set one notch faster than
@@ -77,7 +79,7 @@ CONCEPT = {
     D(2026, 12, 7): "4:25 6km 지속주로 시작 · 프로 무게에 익숙해지기 · 왕복 러닝 주 2회",
     D(2026, 12, 14): "1km 인터벌 6번 · 화요일 왕복 러닝 보너스 시작",
     D(2026, 12, 21): "회복 주 · Single은 화요일로 · 수·목·금 감기로 쉬기 · 일요일 서울 모브에서 Hyrox",
-    D(2026, 12, 28): "하이런 첫 주 · 포인트 훈련은 월요일로 · 화·목 와드 + 부트캠프 · 수요일 완전 휴식",
+    D(2026, 12, 28): "하이런 첫 주 · 월요일 첫 수업 · 화요일은 부트캠프만 · 지속주는 이번 주만 수요일",
     D(2027, 1, 4): "400m 12번으로 스피드 자극 · 일요일 롱런 10km 자리 잡기",
     D(2027, 1, 11): "4:15 8km 지속주로 오래 버티는 힘 기르기 · 롱런 12km로",
     D(2027, 1, 18): "1km 4:00 6번 · 재측정 전 마지막 강훈련",
@@ -133,6 +135,17 @@ DAY_SET = {
     D(2026, 12, 26): ([
         {"k": "free", "t": "휴식", "d": "예정 없음 · 감기 회복", "opt": True},
     ], 2000, 200, 0, None),
+    # First HyRun week (the user, 2026-12-24): Monday 12/28 is a HyRun class, so Tuesday is the bootcamp only and the
+    # 4:20 7 km tempo moves to Wednesday this week.
+    D(2026, 12, 28): ([
+        {"k": "hyrox", "t": "하이런 첫 수업", "d": "18:30 · 감기 뒤 첫 운동이라 RPE 7–8 · 오른쪽 어깨는 오버헤드 가볍게", "key": True},
+    ], 2300, 270, 0, None),
+    D(2026, 12, 29): ([
+        {"k": "hyrox", "t": "하이런 부트캠프", "d": "20:30 부트캠프만 · 월요일 수업을 했으니 18:30 와드는 쉬기", "key": True},
+    ], 2300, 270, 0, None),
+    D(2026, 12, 30): ([
+        {"k": "run", "t": "4:20 7km 지속주", "d": "트랙 · 이번 주만 월요일에서 수요일로 · 400m 1:44 · 앞뒤 조깅 2.5km씩 · 총 12km · 감기가 남아 있으면 조깅 8km로", "key": True},
+    ], 2500, 320, 0, None),
     D(2026, 12, 27): ([
         {"k": "hyrox", "t": "모브 Hyrox 아침 운동", "d": "서울 대방역 근처 · 첫 방문 · 감기가 남아 있으면 RPE 7 · 오른쪽 어깨는 오버헤드 가볍게", "key": True},
     ], 2300, 270, 0, None),
@@ -156,7 +169,7 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
                   "bonus_km": round(COMMUTE_KM * len(bonus), 1)})
     if hyrun:
         weeks[-1]["bonus_km"] = 0                 # no gym round trips any more
-        weeks[-1]["run_note"] = "월요일 %skm" % km(WED_KM[monday]) + (" + 금요일 조깅 %skm" % km(fri_km) if fri_km else "") + " + 일요일 롱런 %skm" % km(LONG_KM[monday])
+        weeks[-1]["run_note"] = RUN_NOTE[monday] if monday in RUN_NOTE else "월요일 %skm" % km(WED_KM[monday]) + (" + 금요일 조깅 %skm" % km(fri_km) if fri_km else "") + " + 일요일 롱런 %skm" % km(LONG_KM[monday])
     for wd in range(7):
         d = monday + dt.timedelta(days=wd)
         items, kcal, carb = [], 2000, 200
