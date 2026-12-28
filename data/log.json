@@ -1522,7 +1522,7 @@
   "id": "g25265631516",
   "date": "2026-12-02",
   "session": "Time trial",
-  "km": 5.0,
+  "km": 5,
   "minutes": 21.5,
   "avg_hr": 166,
   "max_hr": 190,
@@ -1597,7 +1597,7 @@
   "id": "g25294727970",
   "date": "2026-12-05",
   "session": "Jogging",
-  "km": 16.0,
+  "km": 16,
   "minutes": 99.6,
   "pace": "6:14",
   "avg_hr": 155,
@@ -1625,8 +1625,8 @@
   "id": "g25340579419",
   "date": "2026-12-09",
   "session": "Tempo run",
-  "km": 6.0,
-  "minutes": 26.0,
+  "km": 6,
+  "minutes": 26,
   "avg_hr": 164,
   "max_hr": 185,
   "workout": "6.0km 지속주 · 4:20/km",
@@ -1815,5 +1815,10 @@
   "garmin": [
    "25470749889"
   ]
+ },
+ {
+  "id": "emy6nqg21",
+  "date": "2026-12-27",
+  "session": "Hyrox Training"
  }
 ]
