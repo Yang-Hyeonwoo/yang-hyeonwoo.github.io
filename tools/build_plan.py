@@ -36,16 +36,16 @@ WEEKS = {
     D(2026, 12, 14): ([0, 3], [1], "4:05 1000/400 × 6", "1km 4:05 (400m 1:38) · 회복은 400m 조깅 · 앞뒤 조깅 1.5km씩 · 총 11km", False),
     D(2026, 12, 21): ([], [], "조깅 5km + " + STRIDES, "회복 주 · 가볍게 · 총 7km", True),
     D(2026, 12, 28): ([0, 3], [1], "4:20 7km 지속주", "400m 1:44 · 앞뒤 조깅 2.5km씩 · 총 12km · 끝까지 같은 페이스", False),
-    D(2027, 1, 4): ([0, 3], [1], "3:55 400/200 × 12", "400m 94초 · 회복은 200m 조깅 · 앞뒤 조깅 2.5km씩 · 총 12km", False),
-    D(2027, 1, 11): ([0, 3], [1], "4:15 8km 지속주", "400m 1:42 · 앞뒤 조깅 2.5km씩 · 총 13km · 끝까지 같은 페이스", False),
-    D(2027, 1, 18): ([0, 3], [1], "4:00 1000/400 × 6", "1km 4:00 (400m 1:36) · 12/17보다 5초 빠르게 · 회복은 400m 조깅 · 앞뒤 조깅 2.5km씩 · 총 13km", False),
-    D(2027, 1, 25): ([0, 3], [], "5km 기록 측정 (재측정)", "회복 주 · 앞뒤 조깅 2km씩 · 총 9km · 첫 1km는 4:00보다 빠르지 않게 · 목표 sub 20 · 10km 목표 시기를 여기서 판단", True),
+    D(2027, 1, 4): ([], [], "크루 15km 지속주", "4K + 4K + 4K + 3K · 그룹 4 · 5:00 / 5:00 / 4:50 / 4:50–4:40 · 감기 뒤 첫 지속주 · 웜업·쿨다운 포함 약 18km", False),
+    D(2027, 1, 11): ([], [], "크루 15km 지속주", "4K + 4K + 4K + 3K · 그룹 3.5 · 4:40 / 4:40 / 4:40 / 4:40–4:30 · 1/5보다 한 그룹 위 · 웜업·쿨다운 포함 약 18km", False),
+    D(2027, 1, 18): ([], [], "크루 1000/200 × 8–10", "그룹 3 · 1km 4:00 · 200m 조깅 · 12/17 1km 4:07–4:14보다 빠르게 · 웜업·쿨다운 포함 약 14km", False),
+    D(2027, 1, 25): ([], [], "크루 1000/200 × 8", "회복 주라 8회만 · 그룹 3 · 1km 4:00 · 200m 조깅 · 5km 재측정은 2월로 · 웜업·쿨다운 포함 약 13km", True),
 }
 # Weekend easy run (Saturday, or Sunday instead), added 2026-11-27; none in recovery weeks. No distance until the user sets
 # one (the user, 2026-12-01), so it stays out of the weekly total.
 WEEKEND = {D(2026, 11, 30), D(2026, 12, 7), D(2026, 12, 14), D(2026, 12, 28), D(2027, 1, 4), D(2027, 1, 11), D(2027, 1, 18)}
 WED_KM = {D(2026, 11, 23): 10, D(2026, 11, 30): 9, D(2026, 12, 7): 10, D(2026, 12, 14): 11, D(2026, 12, 21): 0,
-          D(2026, 12, 28): 0, D(2027, 1, 4): 12, D(2027, 1, 11): 13, D(2027, 1, 18): 13, D(2027, 1, 25): 9}
+          D(2026, 12, 28): 0, D(2027, 1, 4): 18, D(2027, 1, 11): 18, D(2027, 1, 18): 14, D(2027, 1, 25): 13}
 
 # From 12/28 the user trains at HyRun Hybrid Gym (the user, 2026-12-23): a one-month pass, reached by bus (35–40 min one
 # way, too many lights to run or bike), so no round-trip runs or rides. Tue and Thu: 18:30 WOD + 20:30 bootcamp; Saturday
@@ -53,7 +53,7 @@ WED_KM = {D(2026, 11, 23): 10, D(2026, 11, 30): 9, D(2026, 12, 7): 10, D(2026, 1
 # quality day of the week); Friday easy jog; Sunday long run, 10 km first, +2 km every two weeks.
 # HyRun is closed on the last Saturday of each month and on public holidays.
 HYRUN_FROM = D(2026, 12, 28)
-LONG_KM = {D(2026, 12, 28): 15, D(2027, 1, 4): 10, D(2027, 1, 11): 12, D(2027, 1, 18): 12, D(2027, 1, 25): 8}
+LONG_KM = {D(2026, 12, 28): 15, D(2027, 1, 4): 10, D(2027, 1, 11): 10, D(2027, 1, 18): 12, D(2027, 1, 25): 8}
 HYRUN_CLOSED = {D(2027, 1, 30): "하이런 휴관 · 매달 마지막 토요일"}
 # Weeks whose run line is written by hand because DAY_SET moved the quality run.
 RUN_NOTE = {D(2026, 12, 28): "금요일 롱런 15km · 감기로 지속주는 쉼"}
@@ -80,10 +80,10 @@ CONCEPT = {
     D(2026, 12, 14): "1km 인터벌 6번 · 화요일 왕복 러닝 보너스 시작",
     D(2026, 12, 21): "회복 주 · Single은 화요일로 · 수·목·금 감기로 쉬기 · 일요일 서울 모브에서 Hyrox",
     D(2026, 12, 28): "하이런 첫 주 · 감기 뒤 다시 시작 · 화요일 와드 · 금요일 롱런 15km · 토요일 주말반",
-    D(2027, 1, 4): "400m 12번으로 스피드 자극 · 일요일 롱런 10km 자리 잡기",
-    D(2027, 1, 11): "4:15 8km 지속주로 오래 버티는 힘 기르기 · 롱런 12km로",
-    D(2027, 1, 18): "1km 4:00 6번 · 재측정 전 마지막 강훈련",
-    D(2027, 1, 25): "회복 주 · 월요일 5km 재측정 · 부트캠프는 RPE 7 · 토요일 휴관",
+    D(2027, 1, 4): "화요일 러닝크루 합류 · 15km 지속주 그룹 4 · 월·목 부트캠프",
+    D(2027, 1, 11): "15km 지속주 한 그룹 위로 (그룹 3.5) · 오래 버티는 힘",
+    D(2027, 1, 18): "크루 1km 인터벌 그룹 3 (4:00) · 롱런 12km로",
+    D(2027, 1, 25): "회복 주 · 크루 인터벌 8회만 · 부트캠프는 RPE 7 · 토요일 휴관",
 }
 
 COMMUTE_OUT, COMMUTE_BACK = 4, 4.3               # home -> gym and gym -> home by the running routes (measured 2026-11-26)
@@ -143,7 +143,7 @@ DAY_SET = {
         {"k": "rest", "t": "휴식 · 감기 기운 남음", "d": "하이런 첫 수업은 화요일로"},
     ], 2000, 200, 0, None),
     D(2026, 12, 29): ([
-        {"k": "hyrox", "t": "하이런 와드", "d": "18:30 · 하이런 첫 수업 · 부트캠프는 1월부터 화·목 · 머신 4400m 긴 와드라 RPE 7 · 어깨는 오버헤드 가볍게", "key": True},
+        {"k": "hyrox", "t": "하이런 와드", "d": "18:30 · 하이런 첫 수업 · 부트캠프는 1월부터 월·목 · 머신 4400m 긴 와드라 RPE 7 · 어깨는 오버헤드 가볍게", "key": True},
     ], 2500, 320, 0, None),
     D(2026, 12, 30): ([
         {"k": "hyrox", "t": "하이런 09:00", "d": "아침에 감기·다리·잠 6시간 확인하고 가기 · RPE 7 · 11시 청소 · 저녁 회식", "opt": True},
@@ -158,7 +158,7 @@ DAY_SET = {
         {"k": "hyrox", "t": "하이런 09:00 주말반", "d": "7분 / 1분 × 4 · 푸시프레스는 가볍게 · 롱런 다음 날이라 RPE 8", "key": True},
     ], 2300, 270, 0, None),
     D(2027, 1, 3): ([
-        {"k": "rest", "t": "휴식", "d": "금요일 롱런 · 토요일 수업 다음 · 월요일 400m 12번 전에 쉬기"},
+        {"k": "rest", "t": "휴식", "d": "금요일 롱런 · 토요일 수업 다음 · 화요일 크루 15km 지속주 전에 쉬기"},
     ], 2000, 200, 0, None),
     D(2026, 12, 27): ([
         {"k": "hyrox", "t": "모브 Hyrox 아침 운동", "d": "서울 대방역 근처 · 첫 방문 · 감기가 남아 있으면 RPE 7 · 오른쪽 어깨는 오버헤드 가볍게", "key": True},
@@ -183,7 +183,7 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
                   "bonus_km": round(COMMUTE_KM * len(bonus), 1)})
     if hyrun:
         weeks[-1]["bonus_km"] = 0                 # no gym round trips any more
-        weeks[-1]["run_note"] = RUN_NOTE[monday] if monday in RUN_NOTE else "월요일 %skm" % km(WED_KM[monday]) + (" + 금요일 조깅 %skm" % km(fri_km) if fri_km else "") + " + 일요일 롱런 %skm" % km(LONG_KM[monday])
+        weeks[-1]["run_note"] = RUN_NOTE[monday] if monday in RUN_NOTE else "화요일 크루 %skm" % km(WED_KM[monday]) + (" + 금요일 조깅 %skm" % km(fri_km) if fri_km else "") + " + 일요일 롱런 %skm" % km(LONG_KM[monday])
     for wd in range(7):
         d = monday + dt.timedelta(days=wd)
         items, kcal, carb = [], 2000, 200
@@ -198,10 +198,11 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
         elif d in HOLIDAYS:
             items.append({"k": "rest", "t": "휴무 · " + HOLIDAYS[d], "d": "대체 훈련 없음"})
         elif hyrun:
-            if wd == 0:
-                items.append({"k": "run", "t": wed_run, "d": "트랙 · " + wed_detail, "key": True})
+            # January (the user, 2026-12-29): HyRun's bootcamp is Mon/Thu, and Tuesday is the running crew's session.
+            if wd == 1:
+                items.append({"k": "run", "t": wed_run, "d": "러닝크루 화요일 훈련 · " + wed_detail, "key": True})
                 kcal, carb = 2500, 320
-            elif wd in (1, 3):
+            elif wd in (0, 3):
                 # Bootcamp only (the user, 2026-12-29): a WOD + bootcamp evening means leaving work at 17:40 for the night.
                 how = "20:30 부트캠프 1시간 · 19:40쯤까지 일하고 출발 · 18:00쯤 가볍게 먹기" + (" · 회복 주라 RPE 7" if recovery else "")
                 items.append({"k": "hyrox", "t": "하이런 부트캠프", "d": how, "key": True})
@@ -217,7 +218,7 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
                 items.append({"k": "hyrox", "t": "하이런 09:00", "d": "토요일 Hyrox Training · 전력", "key": True})
                 kcal, carb = 2300, 270
             else:
-                items.append({"k": "run", "t": "롱런 %skm" % km(LONG_KM[monday]), "d": "심박 150 이하 · 갑천·엑스포 평지 · 다음 날 포인트 훈련이라 끝까지 천천히"})
+                items.append({"k": "run", "t": "롱런 %skm" % km(LONG_KM[monday]), "d": "심박 150 이하 · 갑천·엑스포 평지 · 월요일 부트캠프, 화요일 크루 훈련이 이어져서 끝까지 천천히"})
                 kcal, carb = 2300, 270
         elif wd in HYROX:
             name, how = HYROX[wd]
@@ -275,7 +276,7 @@ plan = {
     ],
     "roadmap": [
         {"m": "12월", "from": "2026-11-23", "theme": "적응 + 페이스 찾기", "focus": "체육관 왕복 러닝으로 거리 쌓기 · 5km 기록 측정 · 프로 무게 시작"},
-        {"m": "1월", "from": "2027-01-04", "theme": "거리 + 스피드", "focus": "하이런 화·목 부트캠프 · 월요일 인터벌과 템포 번갈아 · 일요일 롱런 · 5km 재측정"},
+        {"m": "1월", "from": "2027-01-04", "theme": "거리 + 스피드", "focus": "하이런 월·목 부트캠프 · 화요일 러닝크루 지속주와 인터벌 · 일요일 롱런"},
         {"m": "2월", "from": "2027-02-01", "theme": "10K 대비 + 프로 무게", "focus": "1km 반복과 역치주 · 전 종목 프로 무게 · 감량 마무리"},
         {"m": "3월", "from": "2027-03-01", "theme": "10K 대회", "focus": "목표 페이스 훈련 · 하프 시뮬레이션 · 식사량 올리기"},
         {"m": "4월", "from": "2027-04-05", "theme": "레이스 리허설", "focus": "1km + 스테이션 반복 · 4/17 즈음 풀 리허설"},
