@@ -217,7 +217,7 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
                 items.append({"k": "hyrox", "t": "하이런 09:00", "d": "토요일 Hyrox Training · 전력", "key": True})
                 kcal, carb = 2300, 270
             else:
-                items.append({"k": "run", "t": "롱런 %skm" % km(LONG_KM[monday]), "d": "심박 150 이하 · 갑천·엑스포 평지 · 월요일 부트캠프, 화요일 크루 훈련이 이어져서 끝까지 천천히"})
+                items.append({"k": "run", "t": "롱런 %skm" % km(LONG_KM[monday]), "d": "저녁 19:30쯤 출발 · 21시 전후로 끝내기 · 심박 150 이하 · 갑천·엑스포 평지 · 월·화 훈련이 이어져서 끝까지 천천히"})
                 kcal, carb = 2300, 270
         elif wd in HYROX:
             name, how = HYROX[wd]
