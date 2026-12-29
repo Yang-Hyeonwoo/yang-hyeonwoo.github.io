@@ -53,6 +53,7 @@ WED_KM = {D(2026, 11, 23): 10, D(2026, 11, 30): 9, D(2026, 12, 7): 10, D(2026, 1
 # quality day of the week); Friday easy jog; Sunday long run, 10 km first, +2 km every two weeks.
 # HyRun is closed on the last Saturday of each month and on public holidays.
 HYRUN_FROM = D(2026, 12, 28)
+UPPER_FROM = D(2027, 1, 13)   # Wednesday-night upper body, for physique (the user, 2026-12-29); not in recovery weeks
 LONG_KM = {D(2026, 12, 28): 15, D(2027, 1, 4): 12, D(2027, 1, 11): 12, D(2027, 1, 18): 14, D(2027, 1, 25): 8}
 HYRUN_CLOSED = {D(2027, 1, 30): "하이런 휴관 · 매달 마지막 토요일"}
 # Weeks whose run line is written by hand because DAY_SET moved the quality run.
@@ -81,7 +82,7 @@ CONCEPT = {
     D(2026, 12, 21): "회복 주 · Single은 화요일로 · 수·목·금 감기로 쉬기 · 일요일 서울 모브에서 Hyrox",
     D(2026, 12, 28): "하이런 첫 주 · 감기 뒤 다시 시작 · 화요일 와드 · 금요일 롱런 15km · 토요일 주말반",
     D(2027, 1, 4): "화요일 러닝크루 합류 · 15km 지속주 그룹 4 · 월·목 부트캠프",
-    D(2027, 1, 11): "15km 지속주 한 그룹 위로 (그룹 3.5) · 오래 버티는 힘",
+    D(2027, 1, 11): "15km 지속주 한 그룹 위로 (그룹 3.5) · 수요일 밤 상체 웨이트 시작",
     D(2027, 1, 18): "크루 1km 인터벌 그룹 3 (4:00) · 롱런 14km로",
     D(2027, 1, 25): "회복 주 · 크루 인터벌 8회만 · 부트캠프는 RPE 7 · 토요일 휴관",
 }
@@ -206,6 +207,9 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
                 how = "20:30 부트캠프 1시간 · 19:40쯤까지 일하고 출발 · 18:00쯤 가볍게 먹기" + (" · 회복 주라 RPE 7" if recovery else "")
                 items.append({"k": "hyrox", "t": "하이런 부트캠프", "d": how, "key": True})
                 kcal, carb = 2300, 270
+            elif wd == 2 and d >= UPPER_FROM and not recovery:
+                items.append({"k": "weights", "t": "상체 웨이트 40분", "d": "밤 헬스장 · 23시 전에 끝내기 · 풀업 또는 랫풀다운 4×6–8 · 가슴 받친 로우 3×10 · 덤벨 벤치프레스 3×8–10 · 레터럴 레이즈 3×15 · 컬 + 푸시다운 2×12 · 오른쪽 어깨가 아프면 벤치와 레터럴 레이즈는 빼기"})
+                kcal, carb = 2200, 230
             elif wd == 2:
                 items.append({"k": "rest", "t": "완전 휴식", "d": "화·목 사이 회복 · 연구 집중"})
             elif wd == 4:
@@ -275,7 +279,7 @@ plan = {
     ],
     "roadmap": [
         {"m": "12월", "from": "2026-11-23", "theme": "적응 + 페이스 찾기", "focus": "체육관 왕복 러닝으로 거리 쌓기 · 5km 기록 측정 · 프로 무게 시작"},
-        {"m": "1월", "from": "2027-01-04", "theme": "거리 + 스피드", "focus": "하이런 월·목 부트캠프 · 화요일 러닝크루 지속주와 인터벌 · 일요일 롱런"},
+        {"m": "1월", "from": "2027-01-04", "theme": "거리 + 스피드", "focus": "하이런 월·목 부트캠프 · 화요일 러닝크루 지속주와 인터벌 · 수요일 상체 웨이트 · 일요일 롱런"},
         {"m": "2월", "from": "2027-02-01", "theme": "10K 대비 + 프로 무게", "focus": "1km 반복과 역치주 · 전 종목 프로 무게 · 감량 마무리"},
         {"m": "3월", "from": "2027-03-01", "theme": "10K 대회", "focus": "목표 페이스 훈련 · 하프 시뮬레이션 · 식사량 올리기"},
         {"m": "4월", "from": "2027-04-05", "theme": "레이스 리허설", "focus": "1km + 스테이션 반복 · 4/17 즈음 풀 리허설"},
