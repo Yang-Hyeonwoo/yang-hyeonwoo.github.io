@@ -83,7 +83,7 @@ CONCEPT = {
     D(2027, 1, 4): "400m 12번으로 스피드 자극 · 일요일 롱런 10km 자리 잡기",
     D(2027, 1, 11): "4:15 8km 지속주로 오래 버티는 힘 기르기 · 롱런 12km로",
     D(2027, 1, 18): "1km 4:00 6번 · 재측정 전 마지막 강훈련",
-    D(2027, 1, 25): "회복 주 · 월요일 5km 재측정 · 화·목은 부트캠프만 · 토요일 휴관",
+    D(2027, 1, 25): "회복 주 · 월요일 5km 재측정 · 부트캠프는 RPE 7 · 토요일 휴관",
 }
 
 COMMUTE_OUT, COMMUTE_BACK = 4, 4.3               # home -> gym and gym -> home by the running routes (measured 2026-11-26)
@@ -202,10 +202,10 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
                 items.append({"k": "run", "t": wed_run, "d": "트랙 · " + wed_detail, "key": True})
                 kcal, carb = 2500, 320
             elif wd in (1, 3):
-                how = ("20:30 부트캠프만 · 회복 주라 18:30 와드는 쉬기" if recovery else
-                       "18:30 와드 RPE 7–8 · 한두 개 여유 → 20:30 부트캠프 1시간 · 메인은 부트캠프" + (" · 다리가 무거우면 부트캠프만" if wd == 3 else ""))
-                items.append({"k": "hyrox", "t": "하이런 와드 + 부트캠프" if not recovery else "하이런 부트캠프", "d": how, "key": True})
-                kcal, carb = (2300, 270) if recovery else (2500, 320)
+                # Bootcamp only (the user, 2026-12-29): a WOD + bootcamp evening means leaving work at 17:40 for the night.
+                how = "20:30 부트캠프 1시간 · 19:40쯤까지 일하고 출발 · 18:00쯤 가볍게 먹기" + (" · 회복 주라 RPE 7" if recovery else "")
+                items.append({"k": "hyrox", "t": "하이런 부트캠프", "d": how, "key": True})
+                kcal, carb = 2300, 270
             elif wd == 2:
                 items.append({"k": "rest", "t": "완전 휴식", "d": "화·목 사이 회복 · 연구 집중"})
             elif wd == 4:
