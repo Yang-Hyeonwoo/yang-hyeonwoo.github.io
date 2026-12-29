@@ -53,7 +53,7 @@ WED_KM = {D(2026, 11, 23): 10, D(2026, 11, 30): 9, D(2026, 12, 7): 10, D(2026, 1
 # quality day of the week); Friday easy jog; Sunday long run, 10 km first, +2 km every two weeks.
 # HyRun is closed on the last Saturday of each month and on public holidays.
 HYRUN_FROM = D(2026, 12, 28)
-LONG_KM = {D(2026, 12, 28): 15, D(2027, 1, 4): 10, D(2027, 1, 11): 10, D(2027, 1, 18): 12, D(2027, 1, 25): 8}
+LONG_KM = {D(2026, 12, 28): 15, D(2027, 1, 4): 12, D(2027, 1, 11): 12, D(2027, 1, 18): 14, D(2027, 1, 25): 8}
 HYRUN_CLOSED = {D(2027, 1, 30): "하이런 휴관 · 매달 마지막 토요일"}
 # Weeks whose run line is written by hand because DAY_SET moved the quality run.
 RUN_NOTE = {D(2026, 12, 28): "금요일 롱런 15km · 감기로 지속주는 쉼"}
@@ -82,7 +82,7 @@ CONCEPT = {
     D(2026, 12, 28): "하이런 첫 주 · 감기 뒤 다시 시작 · 화요일 와드 · 금요일 롱런 15km · 토요일 주말반",
     D(2027, 1, 4): "화요일 러닝크루 합류 · 15km 지속주 그룹 4 · 월·목 부트캠프",
     D(2027, 1, 11): "15km 지속주 한 그룹 위로 (그룹 3.5) · 오래 버티는 힘",
-    D(2027, 1, 18): "크루 1km 인터벌 그룹 3 (4:00) · 롱런 12km로",
+    D(2027, 1, 18): "크루 1km 인터벌 그룹 3 (4:00) · 롱런 14km로",
     D(2027, 1, 25): "회복 주 · 크루 인터벌 8회만 · 부트캠프는 RPE 7 · 토요일 휴관",
 }
 
@@ -176,14 +176,13 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
     commute = [wd for wd in commute if monday + dt.timedelta(days=wd) not in RAIN and monday + dt.timedelta(days=wd) not in NO_TRAINING]
     run_km = round(WED_KM[monday] + COMMUTE_KM * len(commute) + extra + extra_set, 1)
     if hyrun:
-        fri_km = 0 if monday + dt.timedelta(days=4) in HOLIDAYS else (5 if recovery else 6)
-        run_km = round(WED_KM[monday] + LONG_KM[monday], 1)   # Friday jog is optional, so not counted
+        run_km = round(WED_KM[monday] + LONG_KM[monday], 1)
     weeks.append({"label": label, "start": monday.isoformat(), "concept": CONCEPT[monday], "recovery": recovery, "run_km": run_km,
                   "run_note": ("왕복 러닝 %d회 %skm + 수요일 %skm" % (len(commute), km(COMMUTE_KM * len(commute)), km(WED_KM[monday])) + (" + 금요일 트레드밀 %skm" % km(extra) if extra else "") + "".join(" + " + v[4] for v in set_days if v[4]) + (" + 주말 조깅" if wknd else "")).replace("왕복 러닝 0회 0km + ", "").replace("수요일 0km + ", ""),
                   "bonus_km": round(COMMUTE_KM * len(bonus), 1)})
     if hyrun:
         weeks[-1]["bonus_km"] = 0                 # no gym round trips any more
-        weeks[-1]["run_note"] = RUN_NOTE[monday] if monday in RUN_NOTE else "화요일 크루 %skm" % km(WED_KM[monday]) + " + 일요일 롱런 %skm" % km(LONG_KM[monday]) + (" · 금요일 아침 조깅은 선택" if fri_km else "")
+        weeks[-1]["run_note"] = RUN_NOTE[monday] if monday in RUN_NOTE else "화요일 크루 %skm" % km(WED_KM[monday]) + " + 일요일 롱런 %skm" % km(LONG_KM[monday])
     for wd in range(7):
         d = monday + dt.timedelta(days=wd)
         items, kcal, carb = [], 2000, 200
@@ -210,8 +209,8 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
             elif wd == 2:
                 items.append({"k": "rest", "t": "완전 휴식", "d": "화·목 사이 회복 · 연구 집중"})
             elif wd == 4:
-                # Friday evenings are for a partner from January (the user, 2026-12-29): a morning jog, optional.
-                items.append({"k": "run", "t": "아침 조깅 %dkm" % fri_km, "d": "선택 · 출근 전 · 심박 150 이하 · 저녁은 약속 · 못 뛴 주는 일요일 롱런 +2km", "opt": True})
+                # No Friday run from January: the evening is taken and a morning jog is unrealistic (the user, 2026-12-29).
+                items.append({"k": "rest", "t": "휴식", "d": "회복 주 · 푹 쉬기" if recovery else "토요일 09:00 수업 전에 쉬기"})
             elif wd == 5 and d in HYRUN_CLOSED:
                 items.append({"k": "rest", "t": "휴식", "d": HYRUN_CLOSED[d]})
             elif wd == 5:
