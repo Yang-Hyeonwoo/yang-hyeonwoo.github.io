@@ -177,13 +177,13 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
     run_km = round(WED_KM[monday] + COMMUTE_KM * len(commute) + extra + extra_set, 1)
     if hyrun:
         fri_km = 0 if monday + dt.timedelta(days=4) in HOLIDAYS else (5 if recovery else 6)
-        run_km = round(WED_KM[monday] + fri_km + LONG_KM[monday], 1)
+        run_km = round(WED_KM[monday] + LONG_KM[monday], 1)   # Friday jog is optional, so not counted
     weeks.append({"label": label, "start": monday.isoformat(), "concept": CONCEPT[monday], "recovery": recovery, "run_km": run_km,
                   "run_note": ("왕복 러닝 %d회 %skm + 수요일 %skm" % (len(commute), km(COMMUTE_KM * len(commute)), km(WED_KM[monday])) + (" + 금요일 트레드밀 %skm" % km(extra) if extra else "") + "".join(" + " + v[4] for v in set_days if v[4]) + (" + 주말 조깅" if wknd else "")).replace("왕복 러닝 0회 0km + ", "").replace("수요일 0km + ", ""),
                   "bonus_km": round(COMMUTE_KM * len(bonus), 1)})
     if hyrun:
         weeks[-1]["bonus_km"] = 0                 # no gym round trips any more
-        weeks[-1]["run_note"] = RUN_NOTE[monday] if monday in RUN_NOTE else "화요일 크루 %skm" % km(WED_KM[monday]) + (" + 금요일 조깅 %skm" % km(fri_km) if fri_km else "") + " + 일요일 롱런 %skm" % km(LONG_KM[monday])
+        weeks[-1]["run_note"] = RUN_NOTE[monday] if monday in RUN_NOTE else "화요일 크루 %skm" % km(WED_KM[monday]) + " + 일요일 롱런 %skm" % km(LONG_KM[monday]) + (" · 금요일 아침 조깅은 선택" if fri_km else "")
     for wd in range(7):
         d = monday + dt.timedelta(days=wd)
         items, kcal, carb = [], 2000, 200
@@ -210,8 +210,8 @@ for monday, (commute, bonus, wed_run, wed_detail, recovery) in sorted(WEEKS.item
             elif wd == 2:
                 items.append({"k": "rest", "t": "완전 휴식", "d": "화·목 사이 회복 · 연구 집중"})
             elif wd == 4:
-                items.append({"k": "run", "t": "조깅 %dkm" % fri_km if recovery else "조깅 6–8km", "d": "심박 150 이하 · 평지 · 목요일 부트캠프 다음 날이라 다리가 무거우면 빼고 일요일을 조금 늘리기"})
-                kcal, carb = 2300, 270
+                # Friday evenings are for a partner from January (the user, 2026-12-29): a morning jog, optional.
+                items.append({"k": "run", "t": "아침 조깅 %dkm" % fri_km, "d": "선택 · 출근 전 · 심박 150 이하 · 저녁은 약속 · 못 뛴 주는 일요일 롱런 +2km", "opt": True})
             elif wd == 5 and d in HYRUN_CLOSED:
                 items.append({"k": "rest", "t": "휴식", "d": HYRUN_CLOSED[d]})
             elif wd == 5:
